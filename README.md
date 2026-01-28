@@ -45,7 +45,7 @@ graph TD
     Customer -->|create alert| AlertsApp
     Waiter -->|create and view alerts| AlertsApp
 
-    AlertsApp -->|"call Orders.returnReady()"| OrdersApp
+    OrdersApp -->|"call Alerts.createAlert()"| AlertsApp
 ```
 
 ## Contributing
