@@ -1,7 +1,15 @@
 from django.shortcuts import render
+from .models import MenuItem
 
-# Create your views here.
-# NOTE: For this project use FBV's (Function Based Views) not CBV's (Class Based Views) until the entire team is comfortable in working in the latter.
+# NOTE: For this project use FBV's (Function Based Views) not CBV's (Class Based Views)
 
 def index(request):
     return render(request, "menu/index.html")
+
+
+def menu_list(request):
+
+    # Display a list of available menu items to the customer.
+    
+    items = MenuItem.objects.filter(available=True)
+    return render(request, "menu/menu_list.html", {"items": items})
