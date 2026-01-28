@@ -1,0 +1,16 @@
+<h1>Menu</h1>
+
+{% if items %}
+  <ul>
+    {% for item in items %}
+      <li>
+        <strong>{{ item.name }}</strong>
+        {% if item.description %} - {{ item.description }}{% endif %}
+        — £{{ item.price }}
+        {% if item.calories %} ({{ item.calories }} kcal){% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No menu items available right now.</p>
+{% endif %}
