@@ -8,6 +8,7 @@
         {% if item.description %} - {{ item.description }}{% endif %}
         — £{{ item.price }}
         {% if item.calories %} ({{ item.calories }} kcal){% endif %}
+        <a href="{% url 'orders:create' %}?menu_item_id={{ item.id }}">Order</a>
       </li>
     {% endfor %}
   </ul>
