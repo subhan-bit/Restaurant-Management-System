@@ -1,5 +1,5 @@
 ## Related Issue
-Refs #
+Closes #
 
 ## Changes:
 
