@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Menu</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'menu/menustyles.css' %}">
+</head>
+
+<body>
+  <div class="top-bar">
+    <h1>Menu</h1>
+  </div>
+  {% if items %}
+  <div class="main-contents">
+    <div class="menu-grid">
+      {% for item in items %}
+      <div class="menu-item">
+        <div class="image-section">
+          <!--update later. for now, a grey box will appear where images should go-->
+        </div>
+        <div class="info-section">
+          <div class="info-wrapper">
+            <p class="item-title">{{ item.name }}</p>
+            {% if item.description %}
+            <p class="item-description">{{ item.description }}</p>
+            {% endif %}
+            {% if item.is_vegan %}
+            <p class="item-vegan">🌱 Vegan</p>
+            {% elif item.is_vegetarian %}
+            <p class="item-vegetarian">🥗 Vegetarian</p>
+            {% endif %}
+            {% if item.allergies %}
+            <p class="item-allergens">⚠️ Allergens: {{ item.allergies }}</p>
+            {% else %}
+            <p class="item-allergens">✅ No major allergens listed</p>
+            {% endif %}
+          </div>
+          <div class="order-wrapper">
+            <p class="item-stats">£{{ item.price }} &#183; {% if item.calories %} ({{ item.calories }} kcal){% endif %}</p>
+            <a class="order-button" href="{% url 'orders:create' %}?menu_item_id={{ item.id }}">Order</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>No menu items available right now.</p>
+    {% endif %}
+  </div>
+</body>
+
+</html>
