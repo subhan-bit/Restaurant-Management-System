@@ -8,6 +8,19 @@
         {% if item.description %} - {{ item.description }}{% endif %}
         — £{{ item.price }}
         {% if item.calories %} ({{ item.calories }} kcal){% endif %}
+        
+        <div style="font-size: 0.9em; margin-left: 15px;">
+          {% if item.is_vegan %}
+            <span style="color: green;">🌱 Vegan</span>
+          {% elif item.is_vegetarian %}
+            <span style="color: darkgreen;">🥗 Vegetarian</span>
+          {% endif %}
+
+          {% if item.allergies %}
+            <br><small>⚠️ Allergens: {{ item.allergies }}</small>
+          {% endif %}
+        </div>
+
         <a href="{% url 'orders:create' %}?menu_item_id={{ item.id }}">Order</a>
       </li>
     {% endfor %}
