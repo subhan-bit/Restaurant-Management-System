@@ -3,12 +3,33 @@
 {% if items %}
   <ul>
     {% for item in items %}
-      <li>
-        <strong>{{ item.name }}</strong>
+      <li style="margin-bottom: 20px; list-style-type: none; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+        
+        <strong>{{ item.name }}</strong> 
         {% if item.description %} - {{ item.description }}{% endif %}
-        — £{{ item.price }}
+        — £{{ item.price }} 
         {% if item.calories %} ({{ item.calories }} kcal){% endif %}
-        <a href="{% url 'orders:create' %}?menu_item_id={{ item.id }}">Order</a>
+        
+        <a href="{% url 'orders:create' %}?menu_item_id={{ item.id }}" style="margin-left: 10px; font-weight: bold;">Order</a>
+
+        <details style="margin-top: 8px; cursor: pointer; color: #555;">
+          <summary style="font-size: 0.85em; outline: none;">Click for dietary & allergen info</summary>
+          
+          <div style="padding: 10px; background-color: #f9f9f9; border-radius: 5px; margin-top: 5px; border-left: 3px solid #ccc;">
+            {% if item.is_vegan %}
+              <span style="color: green;">🌱 Vegan</span>
+            {% elif item.is_vegetarian %}
+              <span style="color: darkgreen;">🥗 Vegetarian</span>
+            {% endif %}
+
+            {% if item.allergies %}
+              <p style="margin: 5px 0 0 0;"><small>⚠️ Allergens: {{ item.allergies }}</small></p>
+            {% else %}
+              <p style="margin: 5px 0 0 0;"><small>✅ No major allergens listed</small></p>
+            {% endif %}
+          </div>
+        </details>
+
       </li>
     {% endfor %}
   </ul>
