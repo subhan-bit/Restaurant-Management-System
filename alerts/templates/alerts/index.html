@@ -1,1 +1,27 @@
-<h1>This is the alerts index</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Alerts</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}">
+</head>
+<body>
+
+    <div class="alert-container">
+        <h1>Alerts for staff</h1>
+
+        <p class="alert-description">
+            important alerts.
+        </p>
+
+        <div class="alert-box">
+            <p>No alerts to show right now.</p>
+        </div>
+        <a href ="/" class="button">home</a>
+        <a href="/menu/" class="button">Back to Menu</a>
+    </div>
+
+</body>
+</html>
