@@ -4,71 +4,64 @@ from alerts.models import Alert
 
 class AlertModelTest(TestCase):
     """Test cases for the Alert model"""
-
+    
     def setUp(self):
-        """Set up test data"""
         self.menu_item = MenuItem.objects.create(
             name="Burger",
-            description="Tasty burger",
-            price=9.99,
-            calories=500,
-            available=True
+            price=5.99,
+            calories=800
         )
-        self.order = Order.objects.create(
+
+    def test_no_alert_created_when_order_not_ready(self):
+        order = Order.objects.create(
             menu_item=self.menu_item,
-            name="Peter Pan",
-            table="5"
+            name="John",
+            table="5",
+            status="PLACED"
         )
-    
-    def test_alert_creation(self):
-        """Test creating an alert with all fields"""
-        alert = Alert.objects.create(
-            order=self.order,
-            alert_type="PLACED",
-            message="Order has been placed"
-        )
-        self.assertEqual(alert.order, self.order)
-        self.assertEqual(alert.alert_type, "PLACED")
-        self.assertEqual(alert.message, "Order has been placed")
-        self.assertIsNotNone(alert.created_at)
 
-    def test_alert_default_type(self):
-        """Test that new alerts have default type if specified in model"""
-        alert = Alert.objects.create(
-            order=self.order,
-            message="Default type alert"
-        )
-        self.assertEqual(alert.alert_type, "PLACED")  # default in model
+        self.assertEqual(Alert.objects.count(), 0)
 
-    def test_alert_str_representation(self):
-        """Test the string representation of an alert"""
-        alert = Alert.objects.create(
-            order=self.order,
-            alert_type="READY",
-            message="Order is ready"
+    def test_alert_created_when_order_ready(self):
+        order = Order.objects.create(
+            menu_item=self.menu_item,
+            name="John",
+            table="5",
+            status="PLACED"
         )
-        expected = f"Alert {alert.id} - Order {self.order.id}"
-        self.assertEqual(str(alert), expected)
 
-    def test_alert_cascade_delete(self):
-        """Test that alerts are deleted when the related order is deleted"""
-        alert = Alert.objects.create(
-            order=self.order,
-            alert_type="PLACED",
-            message="Order placed"
+        order.status = "READY"
+        order.save()
+
+        self.assertEqual(Alert.objects.count(), 1)
+        alert = Alert.objects.first()
+        self.assertEqual(alert.order_item, order)
+        self.assertIn("ready", alert.message.lower())
+
+    def test_alert_deleted_when_order_not_ready(self):
+        order = Order.objects.create(
+            menu_item=self.menu_item,
+            name="John",
+            table="5",
+            status="READY"
         )
-        alert_id = alert.id
-        order_id = self.order.id
-        self.order.delete()
-        self.assertFalse(Alert.objects.filter(id=alert_id).exists())
 
-    def test_alert_type_choices(self):
-        """Test that alert_type can be set to valid choices"""
-        for code, _ in Alert.TYPE_CHOICES:
-            alert = Alert.objects.create(
-                order=self.order,
-                alert_type=code,
-                message=f"Alert type {code}"
-            )
-            alert.refresh_from_db()
-            self.assertEqual(alert.alert_type, code)
+        self.assertEqual(Alert.objects.count(), 1)
+
+        order.status = "SERVED"
+        order.save()
+
+        self.assertEqual(Alert.objects.count(), 0)
+
+    def test_no_duplicate_alerts_for_same_order(self):
+        order = Order.objects.create(
+            menu_item=self.menu_item,
+            name="John",
+            table="5",
+            status="READY"
+        )
+
+        order.save()
+        order.save()
+
+        self.assertEqual(Alert.objects.count(), 1)
