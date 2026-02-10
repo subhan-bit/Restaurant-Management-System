@@ -48,4 +48,4 @@ def menu_full(request):
         'basket_total': basket_total,
     }
 
-    return render(request, "menu/menu_full.html", {"items": items})
+    return render(request, "menu/menu_full.html", context)
