@@ -15,13 +15,15 @@ def menu_list(request):
     return render(request, "menu/menu_list.html", {"items": items})
 
 def menu_full(request):
-
-    # Display a list of available menu items to the customer.
+    """Display a list of available menu items to the customer with basket sidebar."""
     
+    # Get available menu items
     items = MenuItem.objects.filter(available=True)
-
+    
+    # Get basket from session
     basket = request.session.get('basket', {'items': {}})
-
+    
+    # Prepare basket data for template
     basket_items = []
     basket_total = 0
     
@@ -39,13 +41,13 @@ def menu_full(request):
             
             basket_total += subtotal
         except MenuItem.DoesNotExist:
-            
+            # Handle invalid menu item IDs gracefully
             continue
-
-        context = {
+    
+    context = {
         'items': items,
         'basket_items': basket_items,
         'basket_total': basket_total,
     }
-
+    
     return render(request, "menu/menu_full.html", context)
