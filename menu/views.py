@@ -41,7 +41,7 @@ def menu_full(request):
             
             basket_total += subtotal
         except MenuItem.DoesNotExist:
-            # Handle invalid menu item IDs gracefully
+           
             continue
     
     context = {
@@ -49,5 +49,5 @@ def menu_full(request):
         'basket_items': basket_items,
         'basket_total': basket_total,
     }
-    
+
     return render(request, "menu/menu_full.html", context)
