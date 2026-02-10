@@ -19,4 +19,33 @@ def menu_full(request):
     # Display a list of available menu items to the customer.
     
     items = MenuItem.objects.filter(available=True)
+
+    basket = request.session.get('basket', {'items': {}})
+
+    basket_items = []
+    basket_total = 0
+    
+    for item_id, item_data in basket['items'].items():
+        try:
+            menu_item = MenuItem.objects.get(id=item_id)
+            quantity = item_data['qty']
+            subtotal = menu_item.price * quantity
+            
+            basket_items.append({
+                'menu_item': menu_item,
+                'quantity': quantity,
+                'subtotal': subtotal
+            })
+            
+            basket_total += subtotal
+        except MenuItem.DoesNotExist:
+            
+            continue
+
+        context = {
+        'items': items,
+        'basket_items': basket_items,
+        'basket_total': basket_total,
+    }
+
     return render(request, "menu/menu_full.html", {"items": items})
