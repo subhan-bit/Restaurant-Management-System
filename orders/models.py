@@ -1,5 +1,6 @@
+from datetime import timedelta
 from django.db import models
-from django.utils import timezone # For time tracking
+from django.utils import timezone
 from menu.models import MenuItem
 
 
@@ -39,9 +40,37 @@ class Order(models.Model):
         super().save(*args, **kwargs)
 
 
-    # def time_since_placed(self):
-    # def time_since_placed(self):
-    # def time_in_preparing(self):
-    # def time_waiting_for_delivery(self):
-    # def total_time(self):
-    # def is_delayed(self):
+    def time_since_placed(self):
+        #Calculate time since placed
+        if self.created_at:
+            return str(timezone.now() - self.created_at)
+        return "N/A"
+      
+    def time_in_preparing(self):
+        #Calculate time spent prepating
+        if not self.preparing_at:
+            return "N/A"
+        
+        end_time = self.ready_at or timezone.now()
+        return str(end_time - self.preparing_at) #might edit for fromatting
+
+    def time_waiting_for_delivery(self):
+        #Calculate time order has been ready but not serverd
+
+        if not self.ready_at:
+            return "N/A"
+        end_time = self.served_at or timezone.now()
+        return str(end_time - self.ready_at)
+
+    def total_time(self):
+        #Calculate total time from placed to served
+        if not self.served_at:
+            return "In Progress"
+        return str(self.served_at - self.created_at)
+
+    def is_delayed(self):
+        # Check if the order is delayed (>30 minutes)
+        if self.status in ['SERVED', 'CANCELLED']:
+            return False
+        elapsed_time = timezone.now() - self.created_at
+        return elapsed_time > timedelta(minutes=30)
