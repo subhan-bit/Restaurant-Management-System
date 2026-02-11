@@ -4,9 +4,7 @@
  */
 
 
-/* ==============================
-   ADD ITEM
-============================== */
+
 function addToBasket(itemId) {
     fetch(`/menu/basket/add/${itemId}/`, {
         method: 'POST',
@@ -27,9 +25,6 @@ function addToBasket(itemId) {
 }
 
 
-/* ==============================
-   UPDATE QUANTITY
-============================== */
 function updateBasketQuantity(itemId, action) {
     fetch('/menu/basket/update/', {
         method: 'POST',
@@ -54,9 +49,6 @@ function updateBasketQuantity(itemId, action) {
 }
 
 
-/* ==============================
-   REMOVE ITEM
-============================== */
 function removeBasketItem(itemId) {
     if (!confirm('Remove this item from your basket?')) return;
 
@@ -81,9 +73,6 @@ function removeBasketItem(itemId) {
 }
 
 
-/* ==============================
-   CSRF TOKEN
-============================== */
 function getCookie(name) {
     let cookieValue = null;
 
@@ -104,9 +93,6 @@ function getCookie(name) {
 }
 
 
-/* ==============================
-   NOTIFICATIONS
-============================== */
 function showNotification(message, type) {
     const notification = document.createElement('div');
 
@@ -124,12 +110,8 @@ function showNotification(message, type) {
 }
 
 
-/* ==============================
-   INITIALISE EVENTS
-============================== */
 document.addEventListener('DOMContentLoaded', () => {
 
-    /* ⭐ THIS WAS MISSING (IMPORTANT FIX) */
     // Add-to-basket buttons
     document.querySelectorAll('.add-basket-button').forEach(button => {
         button.addEventListener('click', function () {
