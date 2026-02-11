@@ -37,9 +37,29 @@
             {% endif %}
           </div>
           <div class="order-wrapper">
-            <p class="item-stats">£{{ item.price }} &#183; {% if item.calories %} ({{ item.calories }} kcal){% endif %}</p>
-            <a class="order-button" href="{% url 'orders:create' %}?menu_item_id={{ item.id }}">Order</a>
-          </div>
+  <p class="item-stats">
+    £{{ item.price }}
+    &#183;
+    {% if item.calories %} ({{ item.calories }} kcal){% endif %}
+  </p>
+
+  <div class="button-group">
+
+    <button
+      class="add-basket-button"
+      data-item-id="{{ item.id }}"
+      type="button">
+      Add to Basket
+    </button>
+
+    <a
+      class="order-button"
+      href="{% url 'orders:create' %}?menu_item_id={{ item.id }}">
+      Order
+    </a>
+
+  </div>
+</div>
         </div>
       </div>
       {% endfor %}
