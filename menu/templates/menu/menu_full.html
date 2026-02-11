@@ -130,7 +130,7 @@
         <span class="total-price">£{{ basket_total|floatformat:2 }}</span>
       </div>
 
-      <a href="{% url 'orders:checkout' %}" class="btn-checkout">
+      <a href="{% url 'orders:create' %}" class="btn-checkout">
         Proceed to Checkout
       </a>
 
