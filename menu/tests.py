@@ -1,10 +1,12 @@
-from django.test import TestCase
+from django.test import TestCase, RequestFactory
 from django.urls import reverse
+
+from .models import MenuItem
+from .services.menu.basket import Basket
 
 from .models import MenuItem
 
 # Create your tests here.
-
 
 class MenuListViewTests(TestCase):
     def setUp(self):
@@ -40,3 +42,59 @@ class MenuListViewTests(TestCase):
         self.assertIn(self.available_item, items)
         for item in items:
             self.assertTrue(item.available)
+
+
+class BasketServiceTests(TestCase):
+    def setUp(self):
+        self.factory = RequestFactory()
+
+        self.item = MenuItem.objects.create(
+            name="Test Pizza",
+            price=5.00,
+            calories=400,
+            available=True,
+        )
+
+    def _get_request_with_session(self):
+        request = self.factory.get("/")
+        request.session = {}
+        return request
+
+
+    # Test 1 — empty basket
+    def test_empty_basket(self):
+        request = self._get_request_with_session()
+
+        basket = Basket(request)
+
+        self.assertEqual(basket.get_items(), [])
+        self.assertEqual(basket.get_total(), 0)
+
+
+    # Test 2 — add item
+    def test_add_item_to_basket(self):
+        request = self._get_request_with_session()
+
+        request.session["basket"] = {
+            "items": {str(self.item.id): {"qty": 2}}
+        }
+
+        basket = Basket(request)
+
+        items = basket.get_items()
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["quantity"], 2)
+
+
+    # Test 3 — total calculation
+    def test_basket_total(self):
+        request = self._get_request_with_session()
+
+        request.session["basket"] = {
+            "items": {str(self.item.id): {"qty": 3}}
+        }
+
+        basket = Basket(request)
+
+        self.assertEqual(basket.get_total(), 15.00)  

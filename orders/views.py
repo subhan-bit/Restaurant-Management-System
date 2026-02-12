@@ -29,3 +29,6 @@ def create(request):
     else:
         form = OrderForm(initial=initial)
     return render(request, 'orders/order_form.html', {'form': form})
+
+def checkout(request):
+    return render(request, "orders/checkout.html")
