@@ -97,4 +97,36 @@ class BasketServiceTests(TestCase):
 
         basket = Basket(request)
 
-        self.assertEqual(basket.get_total(), 15.00)  
+        self.assertEqual(basket.get_total(), 15.00)
+        
+class MenuItemModelTests(TestCase):
+    def test_defaults(self):
+        item = MenuItem.objects.create(
+            name="Test Item",
+            description="desc",
+            price=2.50,
+            calories=100,
+            # don’t set available/is_vegan/is_vegetarian (testing defaults)
+        )
+        self.assertTrue(item.available)
+        self.assertFalse(item.is_vegan)
+        self.assertFalse(item.is_vegetarian)
+
+    def test_str_returns_name(self):
+        item = MenuItem.objects.create(
+            name="Pizza",
+            description="desc",
+            price=5.00,
+            calories=400,
+        )
+        self.assertEqual(str(item), "Pizza")
+
+    def test_allergies_can_be_blank(self):
+        item = MenuItem.objects.create(
+            name="Burger",
+            description="desc",
+            price=6.00,
+            calories=600,
+            allergies="",  # should be allowed
+        )
+        self.assertEqual(item.allergies, "")
