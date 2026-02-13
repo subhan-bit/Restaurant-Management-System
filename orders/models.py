@@ -52,7 +52,7 @@ class Order(models.Model):
             return "N/A"
         
         end_time = self.ready_at or timezone.now()
-        return str(end_time - self.preparing_at) #might edit for fromatting
+        return str(end_time - self.preparing_at) 
 
     def time_waiting_for_delivery(self):
         #Calculate time order has been ready but not serverd
