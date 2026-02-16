@@ -21,6 +21,6 @@ class OrderAdmin(admin.ModelAdmin):
                 # Exclude 'SERVED' status for kitchen staff
                 kwargs['choices'] = [
                     choice for choice in Order.STATUS_CHOICES 
-                    if choice[0] != 'SERVED'
+                    if choice[0] not in ['SERVED', 'REQUESTED']
                 ]
         return super().formfield_for_choice_field(db_field, request, **kwargs)
