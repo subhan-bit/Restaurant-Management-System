@@ -1,4 +1,6 @@
+from datetime import timedelta
 from django.db import models
+from django.utils import timezone
 from menu.models import MenuItem
 
 
@@ -16,6 +18,59 @@ class Order(models.Model):
     table = models.CharField(max_length=50)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PLACED')
     created_at = models.DateTimeField(auto_now_add=True)
+
+    #Fields for time tracking
+    preparing_at = models.DateTimeField(null=True, blank=True)
+    ready_at = models.DateTimeField(null=True, blank=True)
+    served_at = models.DateTimeField(null=True, blank=True)
     
     def __str__(self) -> str:
         return f"Order {self.id} - {self.name} (Table {self.table})"
+    
+    def save(self, *args, **kwargs):
+        #*****
+        # Update time tracking fields based on status changes
+        if self.status == 'PREPARING' and self.preparing_at is None:
+            self.preparing_at = timezone.now()
+        elif self.status == 'READY' and self.ready_at is None:
+            self.ready_at = timezone.now()
+        elif self.status == 'SERVED' and self.served_at is None:
+            self.served_at = timezone.now()
+        
+        super().save(*args, **kwargs)
+
+
+    def time_since_placed(self):
+        #Calculate time since placed
+        if self.created_at:
+            return str(timezone.now() - self.created_at)
+        return "N/A"
+      
+    def time_in_preparing(self):
+        #Calculate time spent prepating
+        if not self.preparing_at:
+            return "N/A"
+        
+        end_time = self.ready_at or timezone.now()
+        return str(end_time - self.preparing_at) 
+
+    def time_waiting_for_delivery(self):
+        #Calculate time order has been ready but not serverd
+
+        if not self.ready_at:
+            return "N/A"
+        end_time = self.served_at or timezone.now()
+        return str(end_time - self.ready_at)
+
+    def total_time(self):
+        #Calculate total time from placed to served
+        if not self.served_at:
+            return "In Progress"
+        return str(self.served_at - self.created_at)
+
+    def is_delayed(self):
+        # Check if the order is delayed (>30 minutes)
+        if self.status in ['SERVED', 'CANCELLED']:
+            return False
+        elapsed_time = timezone.now() - self.created_at
+        return elapsed_time > timedelta(minutes=30)
