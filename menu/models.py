@@ -12,5 +12,8 @@ class MenuItem(models.Model):
     is_vegetarian = models.BooleanField(default=False)
     is_vegan = models.BooleanField(default=False)
 
+    # Image field for menu item
+    image = models.ImageField(upload_to='menu_images/', blank=True, null=True)
+
     def __str__(self) -> str:
         return self.name
