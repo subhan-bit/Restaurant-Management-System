@@ -20,7 +20,7 @@ class OrderAdmin(admin.ModelAdmin):
         
         # Kitchen staff should only see orders that are PLACED, PREPARING, or READY
         if request.user.groups.filter(name='Kitchen').exists():
-            qs = qs.exclude(status__in=['SERVED', 'REQUESTED', 'CANCELLED'])
+            qs = qs.exclude(status__in=['SERVED', 'REQUESTED'])
         
         return qs
     
@@ -31,6 +31,6 @@ class OrderAdmin(admin.ModelAdmin):
                 # Only allow PLACED, PREPARING, and READY statuses for kitchen staff
                 kwargs['choices'] = [
                     choice for choice in Order.STATUS_CHOICES 
-                    if choice[0] in ['PLACED', 'PREPARING', 'READY']
+                    if choice[0] in ['PLACED', 'PREPARING', 'READY', 'CANCELLED']
                 ]
         return super().formfield_for_choice_field(db_field, request, **kwargs)
