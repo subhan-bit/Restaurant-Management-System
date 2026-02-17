@@ -29,7 +29,7 @@ class OrderModelTest(TestCase):
         self.assertEqual(order.menu_item, self.menu_item)
         self.assertEqual(order.name, "John Doe")
         self.assertEqual(order.table, "5")
-        self.assertEqual(order.status, "PLACED")
+        self.assertEqual(order.status, "REQUESTED")
         self.assertIsNotNone(order.created_at)
     
     def test_order_default_status(self):
@@ -39,7 +39,7 @@ class OrderModelTest(TestCase):
             name="Jane Smith",
             table="3"
         )
-        self.assertEqual(order.status, "PLACED")
+        self.assertEqual(order.status, "REQUESTED")
     
     def test_order_str_representation(self):
         """Test the string representation of an order"""
@@ -75,6 +75,18 @@ class OrderModelTest(TestCase):
             order.save()
             order.refresh_from_db()
             self.assertEqual(order.status, status_code)
+
+    def test_order_requested_status(self):
+        """Test that order status can be set to REQUESTED and behaves as expected"""
+        order = Order.objects.create(
+            menu_item=self.menu_item,
+            name="Requested User",
+            table="20"
+        )
+        order.status = 'REQUESTED'
+        order.save()
+        order.refresh_from_db()
+        self.assertEqual(order.status, 'REQUESTED')
 
 
 class OrderViewsTest(TestCase):
@@ -121,7 +133,7 @@ class OrderViewsTest(TestCase):
         self.assertEqual(order.name, 'Alice Johnson')
         self.assertEqual(order.table, '7')
         self.assertEqual(order.menu_item, self.menu_item)
-        self.assertEqual(order.status, 'PLACED')
+        self.assertEqual(order.status, 'REQUESTED')
     
     def test_create_view_post_invalid_data(self):
         """Test creating an order with invalid POST data"""

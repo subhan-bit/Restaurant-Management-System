@@ -28,13 +28,13 @@ class MenuListViewTests(TestCase):
             available=False,
         )
 
-    def test_menu_list_view_status_code(self):
-        url = reverse("menu:menu_list")
+    def test_menu_full_view_status_code(self):
+        url = reverse("menu:menu_full")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
 
-    def test_menu_list_shows_only_available_items(self):
-        url = reverse("menu:menu_list")
+    def test_menu_full_shows_only_available_items(self):
+        url = reverse("menu:menu_full")
         response = self.client.get(url)
 
         items = response.context["items"]

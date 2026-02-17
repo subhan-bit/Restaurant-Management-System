@@ -6,6 +6,7 @@ from menu.models import MenuItem
 
 class Order(models.Model):
     STATUS_CHOICES = [
+        ('REQUESTED', 'Requested'),
         ('PLACED', 'Placed'),
         ('PREPARING', 'Preparing'),
         ('READY', 'Ready'),
@@ -16,7 +17,7 @@ class Order(models.Model):
     menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
     name = models.CharField(max_length=200)
     table = models.CharField(max_length=50)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PLACED')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='REQUESTED')
     created_at = models.DateTimeField(auto_now_add=True)
 
     #Fields for time tracking

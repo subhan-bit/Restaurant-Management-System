@@ -46,6 +46,22 @@
     height: 275px;
     background-color: gray;
     border-radius: 4px;
+    overflow: hidden;
+}
+
+.menu-image,
+.image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.menu-image {
+    object-fit: cover;
+}
+
+.image-placeholder {
+    background: linear-gradient(135deg, #d9d9d9, #bfbfbf);
 }
 
 .info-section {
