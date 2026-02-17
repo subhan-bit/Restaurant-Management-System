@@ -13,18 +13,18 @@ def restaurant_login(request):
 
         if user is not None:
             login(request, user)
-            return redirect("dashboard")
+            return redirect("alerts:dashboard")
         else:
             messages.error(request, "Invalid username or password")
 
-    return render(request, "login.html")
+    return render(request, "alerts/login.html")
 
 
 def restaurant_logout(request):
     logout(request)
-    return redirect("login")
+    return redirect("alerts:login")
 
 
 @login_required
 def dashboard(request):
-    return render(request, "dashboard.html")
+    return render(request, "alerts/dashboard.html")

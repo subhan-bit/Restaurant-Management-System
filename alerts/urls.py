@@ -1,8 +1,12 @@
 from django.urls import path
 
 from . import views
+from . import auth_utils
 
 app_name = 'alerts'
 urlpatterns = [
     path("", views.index, name="index"),
+    path("login/", auth_utils.restaurant_login, name="login"),
+    path("logout/", auth_utils.restaurant_logout, name="logout"),
+    path("dashboard/", auth_utils.dashboard, name="dashboard"),
 ]
