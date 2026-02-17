@@ -14,7 +14,6 @@ class AlertModelTest(TestCase):
 
     def test_no_alert_created_when_order_not_ready(self):
         order = Order.objects.create(
-            menu_item=self.menu_item,
             name="John",
             table="5",
             status="PLACED"
@@ -24,7 +23,6 @@ class AlertModelTest(TestCase):
 
     def test_alert_created_when_order_ready(self):
         order = Order.objects.create(
-            menu_item=self.menu_item,
             name="John",
             table="5",
             status="PLACED"
@@ -40,7 +38,6 @@ class AlertModelTest(TestCase):
 
     def test_alert_deleted_when_order_not_ready(self):
         order = Order.objects.create(
-            menu_item=self.menu_item,
             name="John",
             table="5",
             status="READY"
@@ -55,7 +52,6 @@ class AlertModelTest(TestCase):
 
     def test_no_duplicate_alerts_for_same_order(self):
         order = Order.objects.create(
-            menu_item=self.menu_item,
             name="John",
             table="5",
             status="READY"
