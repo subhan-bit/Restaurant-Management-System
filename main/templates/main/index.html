@@ -1,3 +1,29 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Oaxaca</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'main/homestyles.css' %}" />
+  </head>
+
+  <body>
+    <div class="top-bar">
+      <div class="bar-contents">
+        <div class="left-section">
+          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
+        </div>
+        <div class="right-section">
+          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
+          <a class="bar-button" href="{% url 'alerts:index' %}">Alerts</a>
+          <a class="bar-button" href="/admin/">Admin</a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+<!--
 <h1>Restaurant Management System</h1>
 
 <ul>
@@ -6,3 +32,4 @@
   <li><a href="{% url 'alerts:index' %}">Alerts</a></li>
   <li><a href="/admin/">Admin</a></li>
 </ul>
+-->
