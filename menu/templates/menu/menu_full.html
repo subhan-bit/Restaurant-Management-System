@@ -1,103 +1,146 @@
 <!DOCTYPE html>
 <html>
+  <head>
+    <title>Menu</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'menu/menustyles.css' %}" />
+  </head>
 
-<head>
-  <title>Menu</title>
-  {% load static %}
-  <link rel="stylesheet" href="{% static 'menu/menustyles.css' %}">
-</head>
+  <body>
+    <div class="top-bar">
+      <h1>Menu</h1>
+    </div>
 
-<body>
-  <div class="top-bar">
-    <h1>Menu</h1>
-  </div>
-  {% if items %}
-  <div class="main-contents">
-    <div class="menu-grid">
-      {% for item in items %}
-      <div class="menu-item">
-        <div class="image-section">
-          <!--update later. for now, a grey box will appear where images should go-->
-        </div>
-        <div class="info-section">
-          <div class="info-wrapper">
-            <p class="item-title">{{ item.name }}</p>
-            {% if item.description %}
-            <p class="item-description">{{ item.description }}</p>
-            {% endif %}
-            {% if item.is_vegan %}
-            <p class="item-vegan">🌱 Vegan</p>
-            {% elif item.is_vegetarian %}
-            <p class="item-vegetarian">🥗 Vegetarian</p>
-            {% endif %}
-            {% if item.allergies %}
-            <p class="item-allergens">⚠️ Allergens: {{ item.allergies }}</p>
-            {% else %}
-            <p class="item-allergens">✅ No major allergens listed</p>
-            {% endif %}
-          </div>
-          <div class="order-wrapper">
-            <p class="item-stats">£{{ item.price }} &#183; {% if item.calories %} ({{ item.calories }} kcal){% endif %}</p>
-            <a class="order-button" href="{% url 'orders:create' %}?menu_item_id={{ item.id }}">Order</a>
-          </div>
+    <form method="get" style="margin: 12px 0; display: flex; gap: 10px; flex-wrap: wrap;">
+      <input type="text" name="q" placeholder="Search name..."
+             value="{{ filters.q|default_if_none:'' }}" />
+
+      <input type="text" name="allergen" placeholder="Allergen (e.g. gluten)"
+             value="{{ filters.allergen|default_if_none:'' }}" />
+
+      <input type="number" name="max_calories" placeholder="Max calories"
+             value="{{ filters.max_calories|default_if_none:'' }}" min="0" />
+
+      <input type="text" name="max_price" placeholder="Max price (e.g. 9.99)"
+             value="{{ filters.max_price|default_if_none:'' }}" />
+
+      <label style="display:flex; gap:6px; align-items:center;">
+        <input type="checkbox" name="vegan" value="1" {% if filters.vegan == "1" %}checked{% endif %}/>
+        Vegan
+      </label>
+
+      <label style="display:flex; gap:6px; align-items:center;">
+        <input type="checkbox" name="vegetarian" value="1" {% if filters.vegetarian == "1" %}checked{% endif %}/>
+        Vegetarian
+      </label>
+
+      <button type="submit">Apply</button>
+      <a href="?" style="align-self:center;">Clear</a>
+    </form>
+
+    {% if items %}
+      <div class="main-contents">
+        <div class="menu-grid">
+          {% for item in items %}
+            <div class="menu-item">
+              <div class="image-section">
+                <!-- placeholder for image -->
+              </div>
+
+              <div class="info-section">
+                <div class="info-wrapper">
+                  <p class="item-title">{{ item.name }}</p>
+
+                  {% if item.description %}
+                    <p class="item-description">{{ item.description }}</p>
+                  {% endif %}
+
+                  {% if item.is_vegan %}
+                    <p class="item-vegan">🌱 Vegan</p>
+                  {% elif item.is_vegetarian %}
+                    <p class="item-vegetarian">🥗 Vegetarian</p>
+                  {% endif %}
+
+                  {% if item.allergies %}
+                    <p class="item-allergens">⚠️ Allergens: {{ item.allergies }}</p>
+                  {% else %}
+                    <p class="item-allergens">✅ No major allergens listed</p>
+                  {% endif %}
+                </div>
+
+                <div class="order-wrapper">
+                  <p class="item-stats">
+                    £{{ item.price }} &#183;{% if item.calories %}
+                      ({{ item.calories }} kcal)
+                    {% endif %}
+                  </p>
+
+                  <div class="button-group">
+                    <!-- ✅ FIXED (no inline JS) -->
+                    <button class="add-basket-button" data-item-id="{{ item.id }}" type="button">Add to Basket</button>
+
+                    <a class="order-button" href="{% url 'orders:create' %}?menu_item_id={{ item.id }}">Order Now</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
         </div>
       </div>
-      {% endfor %}
-    </div>
     {% else %}
-    <p>No menu items available right now.</p>
+      <p>No menu items available right now.</p>
     {% endif %}
 
+    <!-- ========================= -->
     <!-- Basket Sidebar -->
-  <div class="basket-sidebar">
-    <h3>Your Basket</h3>
-    
-    {% if basket_items %}
+    <!-- ========================= -->
+
+    <div class="basket-sidebar">
+      <h3>Your Basket</h3>
+
+      {% if basket_items %}
         <div class="basket-items">
-            {% for item in basket_items %}
+          {% for item in basket_items %}
             <div class="basket-item">
-                <div class="item-details">
-                    <span class="item-name">{{ item.menu_item.name }}</span>
-                    <span class="item-quantity">x{{ item.quantity }}</span>
-                    
-                    {% if item.menu_item.allergies.exists %}
-                    <div class="allergy-warning">
-                        ⚠️ Contains: 
-                        {% for allergy in item.menu_item.allergies.all %}
-                            {{ allergy.name }}{% if not forloop.last %}, {% endif %}
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </div>
-                
-                <div class="item-price">
-                    <span class="subtotal">£{{ item.subtotal|floatformat:2 }}</span>
-                </div>
+              <div class="item-details">
+                <span class="item-name">{{ item.menu_item.name }}</span>
+                <span class="item-quantity">x{{ item.quantity }}</span>
 
-                <div class="item-actions">
-                    <button class="btn-decrease" data-item-id="{{ item.menu_item.id }}" type="button">-</button>
-                    <button class="btn-increase" data-item-id="{{ item.menu_item.id }}" type="button">+</button>
-                    <button class="btn-remove" data-item-id="{{ item.menu_item.id }}" type="button">×</button>
-                </div>
+                {% if item.menu_item.allergies %}
+                  <div class="allergy-warning">⚠️ Allergens: {{ item.menu_item.allergies }}</div>
+                {% else %}
+                  <div class="allergy-warning">✅ No major allergens listed</div>
+                {% endif %}
+              </div>
+
+              <div class="item-price">
+                <span class="subtotal">£{{ item.subtotal|floatformat:2 }}</span>
+              </div>
+
+              <div class="item-actions">
+                <button class="btn-decrease" data-item-id="{{ item.menu_item.id }}" type="button">-</button>
+                <button class="btn-increase" data-item-id="{{ item.menu_item.id }}" type="button">+</button>
+                <button class="btn-remove" data-item-id="{{ item.menu_item.id }}" type="button">×</button>
+              </div>
             </div>
-            {% endfor %}
+          {% endfor %}
         </div>
-        
-        <div class="basket-total">
-            <strong>Total:</strong>
-            <span class="total-price">£{{ basket_total|floatformat:2 }}</span>
-        </div>
-        
-        <a href="{% url 'orders:checkout' %}" class="btn-checkout">
-            Proceed to Checkout
-        </a>
-    {% else %}
-        <div class="empty-basket">
-            <p>Your basket is empty</p>
-            <p class="help-text">Add items from the menu to get started!</p>
-        </div>
-    {% endif %}
-  </div>
-</body>
 
+        <div class="basket-total">
+          <strong>Total:</strong>
+          <span class="total-price">£{{ basket_total|floatformat:2 }}</span>
+        </div>
+
+        <a href="{% url 'orders:create' %}" class="btn-checkout">Proceed to Checkout</a>
+      {% else %}
+        <div class="empty-basket">
+          <p>Your basket is empty</p>
+          <p class="help-text">Add items from the menu to get started!</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- External JavaScript -->
+    <script src="{% static 'menu/js/basket.js' %}"></script>
+  </body>
 </html>
