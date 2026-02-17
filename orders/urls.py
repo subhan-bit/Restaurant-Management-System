@@ -4,6 +4,6 @@ from . import views
 
 app_name = 'orders'
 urlpatterns = [
-    path("create", views.create, name="create"),
     path('checkout/', views.checkout, name='checkout'),
+    path('success/<int:order_id>/', views.order_success, name='order_success'),
 ]
