@@ -3,6 +3,15 @@ from .models import Order, OrderItem
 
 # Register your models here.
 
+class OrderItemInline(admin.TabularInline):
+    """Inline display of order items within the Order admin"""
+    model = OrderItem
+    extra = 0
+    fields = ("menu_item", "quantity", "price")
+    readonly_fields = ("menu_item", "quantity", "price")
+    can_delete = False
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display = ("id", "is_delayed", "name", "table", "status", "created_at", "time_since_placed")
@@ -13,6 +22,7 @@ class OrderAdmin(admin.ModelAdmin):
     search_fields = ("name", "table")
     date_hierarchy = ("created_at")
     list_editable = ("status",)
+    inlines = [OrderItemInline]
     
     def get_queryset(self, request):
         """Filter orders based on user permissions"""
