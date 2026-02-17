@@ -145,6 +145,7 @@ h1 {
     overflow-y: auto;
     box-shadow: -2px 0 10px rgba(0,0,0,0.1);
     z-index: 1000;
+    box-sizing: border-box;
 }
 
 .basket-sidebar h3 {
@@ -283,6 +284,7 @@ h1 {
     transition: background 0.3s;
     border: none;
     cursor: pointer;
+    box-sizing: border-box;
 }
 
 .btn-checkout:hover {
