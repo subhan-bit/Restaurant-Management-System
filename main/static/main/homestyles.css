@@ -46,3 +46,23 @@ a {
     text-decoration: none;
     color: white;
 }
+
+.background-image-wrapper {
+    height: 600px;
+    background-color: grey;
+    position: relative;
+    text-align: center;
+}
+
+.background-image {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    filter: brightness(50%);
+}
+
+body {
+    padding-top: 60px;
+    padding-bottom: 200px;
+    margin: 0;
+}
