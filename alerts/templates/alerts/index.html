@@ -6,34 +6,3 @@
 
     {% load static %}
     <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}">
-</head>
-<body>
-
-    <div class="alert-container">
-        <h1>Alerts for staff</h1>
-
-        <p class="alert-description">
-            important alerts.
-        </p>
-
-        <div class="alert-box" id="alert1">
-            <p id="alert-text">No alerts to show right now.</p>
-            <button class="button" onclick="markComplete()">✓ completed</button>
-        </div>
-
-        <a href ="/" class="button">home</a>
-        <a href="/menu/" class="button">Back to Menu</a>
-    </div>
-
-    <script>
-        function markComplete() {
-            
-            const box = document.getElementById("alert1");
-            const text = document.getElementById("alert-text");
-            box.style.backgroundColor = "#d4edda";
-            text.style.textDecoration = "line-through";
-        }
-    </script>
-
-</body>
-</html>
