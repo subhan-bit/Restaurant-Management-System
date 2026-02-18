@@ -14,7 +14,6 @@ class Order(models.Model):
         ('CANCELLED', 'Cancelled'),
     ]
     
-    menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
     name = models.CharField(max_length=200)
     table = models.CharField(max_length=50)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='REQUESTED')
@@ -75,3 +74,14 @@ class Order(models.Model):
             return False
         elapsed_time = timezone.now() - self.created_at
         return elapsed_time > timedelta(minutes=30)
+
+
+class OrderItem(models.Model):
+    """Represents a single menu item within an order"""
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
+    menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(default=1)
+    price = models.DecimalField(max_digits=6, decimal_places=2)
+    
+    def __str__(self) -> str:
+        return f"{self.menu_item.name} x{self.quantity} in Order {self.order.id}"

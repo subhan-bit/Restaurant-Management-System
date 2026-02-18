@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Order Confirmation</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'menu/menustyles.css' %}" />
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .success-container {
+        max-width: 600px;
+        margin: 60px auto;
+        padding: 40px;
+        text-align: center;
+      }
+      .success-banner {
+        background-color: #d4edda;
+        color: #155724;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #c3e6cb;
+        margin-bottom: 30px;
+      }
+      .success-banner h1 {
+        margin: 0 0 10px 0;
+        font-size: 28px;
+      }
+      .success-banner p {
+        margin: 0;
+        font-size: 16px;
+      }
+      .order-details {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        border: 1px solid #dee2e6;
+        text-align: left;
+      }
+      .order-details h2 {
+        margin-top: 0;
+        color: #333;
+        font-size: 18px;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 10px;
+      }
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #e9ecef;
+      }
+      .detail-row:last-child {
+        border-bottom: none;
+      }
+      .detail-label {
+        font-weight: 500;
+        color: #555;
+      }
+      .detail-value {
+        color: #333;
+      }
+      .order-items {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        border: 1px solid #dee2e6;
+        text-align: left;
+      }
+      .order-items h3 {
+        margin-top: 0;
+        color: #333;
+        font-size: 16px;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 10px;
+      }
+      .item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+      }
+      .item-row:last-child {
+        border-bottom: none;
+      }
+      .item-name {
+        font-weight: 500;
+      }
+      .item-qty {
+        font-size: 13px;
+        color: #666;
+        margin-left: 20px;
+      }
+      .item-price {
+        text-align: right;
+        font-weight: 600;
+      }
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+      }
+      .btn-primary {
+        background-color: #007bff;
+        color: white;
+      }
+      .btn-primary:hover {
+        background-color: #0056b3;
+      }
+      .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+      }
+      .btn-secondary:hover {
+        background-color: #545b62;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="success-container">
+      <div class="success-banner">
+        <h1>✓ Order Placed Successfully!</h1>
+        <p>Your order has been received and will be prepared shortly.</p>
+      </div>
+
+      <div class="order-details">
+        <h2>Order Information</h2>
+        <div class="detail-row">
+          <span class="detail-label">Order ID:</span>
+          <span class="detail-value">#{{ order.id }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Name:</span>
+          <span class="detail-value">{{ order.name }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Table:</span>
+          <span class="detail-value">Table {{ order.table }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Status:</span>
+          <span class="detail-value">{{ order.get_status_display }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Ordered at:</span>
+          <span class="detail-value">{{ order.created_at|date:"H:i" }}</span>
+        </div>
+      </div>
+
+      {% if order_items %}
+        <div class="order-items">
+          <h3>Order Items</h3>
+          {% for item in order_items %}
+            <div class="item-row">
+              <div>
+                <span class="item-name">{{ item.menu_item.name }}</span>
+                <span class="item-qty">× {{ item.quantity }}</span>
+              </div>
+              <span class="item-price">£{{ item.price|floatformat:2 }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="btn-group">
+        <a href="{% url 'menu:menu_full' %}" class="btn btn-primary">Back to Menu</a>
+        <a href="{% url 'index' %}" class="btn btn-secondary">Home</a>
+      </div>
+    </div>
+  </body>
+</html>
