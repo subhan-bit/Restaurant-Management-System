@@ -43,6 +43,25 @@ class MenuListViewTests(TestCase):
         for item in items:
             self.assertTrue(item.available)
 
+    def test_menu_list_renders_dietary_data(self):
+        # Create one item with the new data
+        MenuItem.objects.create(
+            name="Vegan Pizza",
+            price=5.00,
+            calories=400,
+            is_vegan=True,
+            allergies="Gluten",
+            available=True
+        )
+        
+        url = reverse("menu:menu_full")
+        response = self.client.get(url)
+        
+        # Verify only the new data fields are present in the HTML
+        self.assertContains(response, "Gluten")
+        self.assertContains(response, "Vegan")
+        self.assertContains(response, "400 kcal")        
+
 
 class BasketServiceTests(TestCase):
     def setUp(self):
