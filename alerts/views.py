@@ -10,7 +10,8 @@ def index(request):
 
         alert = Alert.objects.get(id=alert_id)
         order = alert.order_item
-        alert.delete()
+        order.status = "SERVED"
+        order.save()
         return redirect("/alerts/")
 
     alerts = Alert.objects.all().order_by("-created_at")
