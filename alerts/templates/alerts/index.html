@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Alerts</title>
@@ -7,33 +8,46 @@
     {% load static %}
     <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}">
 </head>
+
 <body>
 
     <div class="alert-container">
         <h1>Alerts for staff</h1>
 
         <p class="alert-description">
-            important alerts.
+            Important alerts.
         </p>
 
-        <div class="alert-box" id="alert1">
-            <p id="alert-text">No alerts to show right now.</p>
-            <button class="button" onclick="markComplete()">✓ completed</button>
+        <div class="alert-box">
+
+            {% if alerts %}
+            {% for alert in alerts %}
+            <div class="single-alert">
+                <p>
+                    {{ alert.message }}
+                </p>
+
+                <form method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                    <button type="submit" class="button">
+                        Served
+                    </button>
+                </form>
+
+            </div>
+            {% endfor %}
+            {% else %}
+            <p>No alerts to show right now.</p>
+            {% endif %}
+
         </div>
 
-        <a href ="/" class="button">home</a>
-        <a href="/menu/" class="button">Back to Menu</a>
+        <a href="/" class="button">Home</a>
+        <a href="/menu/full/" class="button">Back to Menu</a>
+
     </div>
 
-    <script>
-        function markComplete() {
-            
-            const box = document.getElementById("alert1");
-            const text = document.getElementById("alert-text");
-            box.style.backgroundColor = "#d4edda";
-            text.style.textDecoration = "line-through";
-        }
-    </script>
-
 </body>
+
 </html>
