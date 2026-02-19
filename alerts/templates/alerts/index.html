@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Alerts</title>
@@ -7,6 +8,7 @@
     {% load static %}
     <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}">
 </head>
+
 <body>
 
     <div class="alert-container">
@@ -19,19 +21,24 @@
         <div class="alert-box">
 
             {% if alerts %}
-                {% for alert in alerts %}
-                    <div class="single-alert" id="alert-{{ alert.id }}">
-                        <p id="text-{{ alert.id }}">
-                            {{ alert.message }}
-                        </p>
+            {% for alert in alerts %}
+            <div class="single-alert">
+                <p>
+                    {{ alert.message }}
+                </p>
 
-                        <button class="button" onclick="markComplete('{{ alert.id }}')">
-                            ✓ completed
-                        </button>
-                    </div>
-                {% endfor %}
+                <form method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                    <button type="submit" class="button">
+                        Served
+                    </button>
+                </form>
+
+            </div>
+            {% endfor %}
             {% else %}
-                <p>No alerts to show right now.</p>
+            <p>No alerts to show right now.</p>
             {% endif %}
 
         </div>
@@ -41,13 +48,6 @@
 
     </div>
 
-    <script>
-        function markComplete(id) {
-            const text = document.getElementById("text-" + id);
-            text.style.textDecoration = "line-through";
-            text.style.color = "gray";
-        }
-    </script>
-
 </body>
+
 </html>
