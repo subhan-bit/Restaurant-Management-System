@@ -13,25 +13,39 @@
         <h1>Alerts for staff</h1>
 
         <p class="alert-description">
-            important alerts.
+            Important alerts.
         </p>
 
-        <div class="alert-box" id="alert1">
-            <p id="alert-text">No alerts to show right now.</p>
-            <button class="button" onclick="markComplete()">✓ completed</button>
+        <div class="alert-box">
+
+            {% if alerts %}
+                {% for alert in alerts %}
+                    <div class="single-alert" id="alert-{{ alert.id }}">
+                        <p id="text-{{ alert.id }}">
+                            {{ alert.message }}
+                        </p>
+
+                        <button class="button" onclick="markComplete('{{ alert.id }}')">
+                            ✓ completed
+                        </button>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No alerts to show right now.</p>
+            {% endif %}
+
         </div>
 
-        <a href ="/" class="button">home</a>
-        <a href="/menu/" class="button">Back to Menu</a>
+        <a href="/" class="button">Home</a>
+        <a href="/menu/full/" class="button">Back to Menu</a>
+
     </div>
 
     <script>
-        function markComplete() {
-            
-            const box = document.getElementById("alert1");
-            const text = document.getElementById("alert-text");
-            box.style.backgroundColor = "#d4edda";
+        function markComplete(id) {
+            const text = document.getElementById("text-" + id);
             text.style.textDecoration = "line-through";
+            text.style.color = "gray";
         }
     </script>
 
