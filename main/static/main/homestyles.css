@@ -1,0 +1,134 @@
+.top-bar {
+    background-color: rgb(26, 177, 236);
+    color: white;
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    right: 0px;
+    height: 60px;
+    border-bottom-style: solid;
+    border-bottom-color: darkslategrey;
+    border-bottom-width: 5px;
+    z-index: 100;
+}
+
+.left-section {
+    padding-left: 20px;
+}
+
+.right-section {
+    padding-top: 7px;
+    padding-right: 20px;
+}
+
+.bar-contents {
+    display: flex;
+    flex-direction: row;
+    height: 60px;
+    max-width: 1200px;
+    margin: auto;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bar-oaxaca-button {
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.bar-button {
+    margin-left: 40px;
+    font-weight: bold;
+}
+
+a {
+    font-family: Arial, Helvetica, sans-serif;
+    text-decoration: none;
+    color: white;
+}
+
+.background-image-wrapper {
+    height: 600px;
+    background-color: grey;
+    position: relative;
+    text-align: center;
+}
+
+.background-image {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    filter: brightness(50%);
+}
+
+body {
+    padding-top: 60px;
+    padding-bottom: 200px;
+    margin: 0;
+    min-height: 1000px;
+}
+
+div {
+    font-family: Arial, Helvetica, sans-serif
+}
+
+.image-text {
+    position: absolute;
+    text-shadow: black 0px 0px 10px;
+    color: white;
+    margin-top: 0px;
+    font-size: 70px;
+    text-align: center;
+    top: 30%;
+    width: 100%;
+}
+
+.image-button {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 60%;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 20px;
+    padding-left: 40px;
+    padding-right: 40px;
+    color: white;
+    background-color: rgb(26, 177, 236);
+    text-align: center;
+    border-radius: 3px;
+}
+
+.image-button:hover {
+    background-color: rgb(21,136,182)
+}
+
+.bar-button:hover {
+    color: darkslategrey;
+}
+
+.divider {
+    height: 5px;
+    background-color: darkslategrey;
+}
+
+.intro-text {
+    font-family: Arial, Helvetica, sans-serif;
+    max-width: 1200px;
+    margin: auto;
+    font-size: 20px;
+    line-height: 2;
+    color: darkslategrey;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+h1 {
+    font-family: Arial, Helvetica, sans-serif;
+    max-width: 1220px;
+    margin: auto;
+    padding-top: 30px;
+    padding-bottom: 30px;
+    padding-left: 20px;
+    color: rgb(26, 177, 236);
+}
