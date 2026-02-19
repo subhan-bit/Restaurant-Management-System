@@ -1,13 +1,30 @@
 from django.db import models
 from orders.models import Order
+from django.contrib.auth.models import User
+
 
 class Alert(models.Model):
-    order_item = models.ForeignKey(Order, on_delete=models.CASCADE,related_name="alerts")
-    message = models.CharField(max_length=200)
+    waiter = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+    order_item = models.ForeignKey(Order, on_delete=models.CASCADE)
+    message = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
-    def __str__(self) -> str:
-        return f"Alert {self.id} - Order {self.order_item.id}"
+    def __str__(self):
+        return self.message
+
+
+class HelpRequest(models.Model):
+    waiter = models.ForeignKey(User, on_delete=models.CASCADE)
+    order_item = models.ForeignKey(Order, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Help request for Order {self.order_item.id}"
 
 
 # Create your models here.
