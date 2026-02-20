@@ -34,6 +34,14 @@
                         Served
                     </button>
                 </form>
+                
+                {% if alert.order_item %}
+                <!-- Help Request button -->
+                <form action="{% url 'alerts:create_help_request' alert.order_item.id %}" method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="button help-button">Request Help</button>
+                </form>
+                {% endif %}
 
             </div>
             {% endfor %}
@@ -47,6 +55,8 @@
         <a href="/menu/full/" class="button">Back to Menu</a>
 
     </div>
+
+    
 
 </body>
 
