@@ -14,9 +14,16 @@ def index(request):
         alert = Alert.objects.get(id=alert_id)
         order = alert.order_item
         order.status = "SERVED"
-        order.save()
-        return redirect("/alerts/")
+        if not alert.help_requested or alert.resolved:
+            order.status = "SERVED"
+            order.save()
+            alert.delete()  # Remove alert completely from the list
+        else:
+            # Help request is active, cannot serve yet
+            pass  # Optionally, show a message to the user
 
+        return redirect("/alerts/")
+    
     alerts = Alert.objects.all().order_by("-created_at")
     return render(request, "alerts/index.html", {"alerts": alerts})
 
@@ -30,4 +37,17 @@ def create_help_request(request, order_id):
             order_item=order
         )
 
+        alert = Alert.objects.filter(order_item=order).first()
+        if alert:
+            alert.help_requested = True
+            alert.save()
+
     return redirect("/alerts/")
+
+@login_required
+def resolve_alert(request, alert_id):
+    if request.method == "POST":
+        alert = get_object_or_404(Alert, id=alert_id)
+        alert.resolved = True 
+        alert.save()
+    return redirect("/alerts/")  

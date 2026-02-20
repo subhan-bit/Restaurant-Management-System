@@ -13,7 +13,8 @@ class Alert(models.Model):
     order_item = models.ForeignKey(Order, on_delete=models.CASCADE)
     message = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
-
+    resolved = models.BooleanField(default=False)
+    help_requested = models.BooleanField(default=False)
     def __str__(self):
         return self.message
 
