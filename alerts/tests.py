@@ -1,8 +1,7 @@
 from django.test import TestCase
-from orders.models import Order, MenuItem
-from alerts.models import Alert
-from django.contrib.auth.models import User
+from orders.models import Order, OrderItem, MenuItem
 from alerts.models import Alert, HelpRequest
+from django.contrib.auth.models import User
 
 class AlertModelTest(TestCase):
     """Test cases for the Alert model"""
@@ -65,12 +64,11 @@ class AlertModelTest(TestCase):
         self.assertEqual(Alert.objects.count(), 1)
 
     def test_help_request_creates_alert(self):
-        """User Story: Waiter can place a help alert"""
 
         waiter = User.objects.create_user(username="waiter1", password="testpass")
 
+        # Create Order
         order = Order.objects.create(
-            menu_item=self.menu_item,
             name="John",
             table="5",
             status="PLACED",
@@ -78,7 +76,7 @@ class AlertModelTest(TestCase):
 
         HelpRequest.objects.create(
             waiter=waiter,
-            order_item=order
+            order_item=order  # Must be Order instance
         )
 
         self.assertEqual(Alert.objects.count(), 1)
@@ -95,13 +93,11 @@ class AlertModelTest(TestCase):
         waiter = User.objects.create_user(username="waiter2", password="testpass")
 
         order = Order.objects.create(
-        menu_item=self.menu_item,
-        name="Burger",
-        table="5",
+            name="Burger",
+            table="5",
         )
 
         HelpRequest.objects.create(waiter=waiter, order_item=order)
         HelpRequest.objects.create(waiter=waiter, order_item=order)
 
-        # Should still only create ONE alert due to get_or_create()
         self.assertEqual(Alert.objects.count(), 1)
