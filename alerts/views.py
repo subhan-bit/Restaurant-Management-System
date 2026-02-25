@@ -27,20 +27,16 @@ def index(request):
     alerts = Alert.objects.all().order_by("-created_at")
     return render(request, "alerts/index.html", {"alerts": alerts})
 
-@login_required
 def create_help_request(request, order_id):
-    if request.method == "POST":
-        order = get_object_or_404(Order, id=order_id)
+    if not request.user.is_authenticated:
+        return redirect("/")  # main menu
 
-        HelpRequest.objects.get_or_create(
-            waiter=request.user,
-            order_item=order
-        )
+    order = get_object_or_404(Order, id=order_id)
 
-        alert = Alert.objects.filter(order_item=order).first()
-        if alert:
-            alert.help_requested = True
-            alert.save()
+    HelpRequest.objects.get_or_create(
+        waiter=request.user,
+        order_item=order
+    )
 
     return redirect("/alerts/")
 

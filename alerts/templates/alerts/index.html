@@ -47,7 +47,7 @@
                             </form>
 
                             {% if not alert.help_requested %}
-                                <form action="{% url 'alerts:create_help_request' alert.order_item.id %}" method="POST" style="display:inline;">
+                                <form action="{% url 'alerts:create_help_request' alert.order_item.id %}" method="POST">
                                     {% csrf_token %}
                                     <button type="submit" class="button help-button">Request Help</button>
                                 </form>
