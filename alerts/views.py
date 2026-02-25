@@ -13,27 +13,20 @@ def index(request):
 
         alert = Alert.objects.get(id=alert_id)
         order = alert.order_item
-        order.status = "SERVED"
-        if not alert.help_requested or alert.resolved:
+        if request.user.is_authenticated:
             order.status = "SERVED"
             order.save()
-            alert.delete()  # Remove alert completely from the list
-        else:
-            # Help request is active, cannot serve yet
-            pass  # Optionally, show a message to the user
 
-        return redirect("/alerts/")
+        return redirect("/")
     
     alerts = Alert.objects.all().order_by("-created_at")
     return render(request, "alerts/index.html", {"alerts": alerts})
 
+@login_required(login_url='/')
 def create_help_request(request, order_id):
-    if not request.user.is_authenticated:
-        return redirect("/")  # main menu
-
     order = get_object_or_404(Order, id=order_id)
 
-    HelpRequest.objects.get_or_create(
+    help_request, created = HelpRequest.objects.get_or_create(
         waiter=request.user,
         order_item=order
     )

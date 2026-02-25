@@ -25,5 +25,6 @@ def handle_help_alert(sender, instance, created, **kwargs):
         Alert.objects.get_or_create(
             waiter=instance.waiter,
             order_item=instance.order_item,
+            help_requested=True,
             message=f"Customer at Order {instance.order_item.id} needs assistance."
         )
