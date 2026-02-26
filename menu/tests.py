@@ -149,3 +149,25 @@ class MenuItemModelTests(TestCase):
             allergies="",  # should be allowed
         )
         self.assertEqual(item.allergies, "")
+
+        class MenuFilterTests(TestCase):
+    def setUp(self):
+        # 1. Create a Vegan item
+        self.vegan_salad = MenuItem.objects.create(
+            name="Vegan Salad",
+            price=5.00,
+            calories=200,
+            is_vegan=True,
+            is_vegetarian=True,
+            available=True
+        )
+        # 2. Create a Meat item (Not Vegan/Not Vegetarian)
+        self.meat_burger = MenuItem.objects.create(
+            name="Beef Burger",
+            price=10.00,
+            calories=800,
+            is_vegan=False,
+            is_vegetarian=False,
+            allergies="Gluten",
+            available=True
+        )
