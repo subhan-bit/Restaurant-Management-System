@@ -7,9 +7,22 @@
 
     {% load static %}
     <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}">
+    <link rel="stylesheet" href="{% static 'shared/navbar.css' %}">
 </head>
 
 <body>
+    <div class="top-bar">
+      <div class="bar-contents">
+        <div class="left-section">
+          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
+        </div>
+        <div class="right-section">
+          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
+          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
+          <a class="bar-button" href="/admin/">ADMIN</a>
+        </div>
+      </div>
+    </div>
 
     <div class="alert-container">
         <h1>Alerts for staff</h1>
