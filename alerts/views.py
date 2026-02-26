@@ -16,3 +16,10 @@ def index(request):
 
     alerts = Alert.objects.all().order_by("-created_at")
     return render(request, "alerts/index.html", {"alerts": alerts})
+
+def unpaid_tables(request):
+    """
+    Stub page for the user story:
+    'As a waiter, I want to see which tables have received their orders but have yet to pay'
+    """
+    return render(request, "alerts/unpaid_tables.html")
