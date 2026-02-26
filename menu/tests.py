@@ -184,3 +184,10 @@ class MenuFilterTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, "Vegan Salad")
         self.assertNotContains(response, "Beef Burger")
+
+    def test_search_by_name(self):
+        # Simulate entering 'Salad' in the search bar
+        url = reverse("menu:menu_full") + "?q=Salad"
+        response = self.client.get(url)
+        self.assertContains(response, "Vegan Salad")
+        self.assertNotContains(response, "Beef Burger")
