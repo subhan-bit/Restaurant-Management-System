@@ -149,8 +149,7 @@ class MenuItemModelTests(TestCase):
             allergies="",  # should be allowed
         )
         self.assertEqual(item.allergies, "")
-
-        class MenuFilterTests(TestCase):
+class MenuFilterTests(TestCase):
     def setUp(self):
         # 1. Create a Vegan item
         self.vegan_salad = MenuItem.objects.create(
@@ -171,3 +170,17 @@ class MenuItemModelTests(TestCase):
             allergies="Gluten",
             available=True
         )
+
+    def test_filter_vegan_checkbox(self):
+        # Simulate checking the 'Vegan' checkbox in the teammate's form
+        url = reverse("menu:menu_full") + "?vegan=1"
+        response = self.client.get(url)
+        self.assertContains(response, "Vegan Salad")
+        self.assertNotContains(response, "Beef Burger")
+
+    def test_filter_by_max_calories(self):
+        # Simulate entering '300' in the max calories input
+        url = reverse("menu:menu_full") + "?max_calories=300"
+        response = self.client.get(url)
+        self.assertContains(response, "Vegan Salad")
+        self.assertNotContains(response, "Beef Burger")
