@@ -4,11 +4,21 @@
     <title>Menu</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'menu/menustyles.css' %}" />
+    <link rel="stylesheet" href="{% static 'shared/navbar.css' %}" />
   </head>
 
   <body>
     <div class="top-bar">
-      <h1>Menu</h1>
+      <div class="bar-contents">
+        <div class="left-section">
+          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
+        </div>
+        <div class="right-section">
+          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
+          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
+          <a class="bar-button" href="/admin/">ADMIN</a>
+        </div>
+      </div>
     </div>
 
     <form method="get" style="margin: 12px 0; display: flex; gap: 10px; flex-wrap: wrap;">

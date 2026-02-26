@@ -12,6 +12,12 @@
     z-index: 100;
 }
 
+a {
+    font-family: Arial, Helvetica, sans-serif;
+    text-decoration: none;
+    color: white;
+}
+
 .left-section {
     padding-left: 20px;
 }
