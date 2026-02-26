@@ -3,6 +3,29 @@ from django.db import models
 from django.utils import timezone
 from menu.models import MenuItem
 
+def format_timedelta(delta):
+    """Format timedelta object to string like '10m 5s' or '2h 30m'"""
+    if not delta:
+        return "N/A"
+    
+    total_seconds = int(delta.total_seconds())
+    
+    if total_seconds < 0:
+        return "N/A"
+    
+    hours = total_seconds // 3600
+    minutes = (total_seconds % 3600) // 60
+    seconds = total_seconds % 60
+    
+    parts = []
+    if hours > 0:
+        parts.append(f"{hours}h")
+    if minutes > 0 or hours > 0:  # Show minutes even if 0 when there are hours
+        parts.append(f"{minutes}m")
+    if seconds > 0:  # Only show seconds if less than an hour
+        parts.append(f"{seconds}s")
+    
+    return " ".join(parts) if parts else "0s"
 
 class Order(models.Model):
     STATUS_CHOICES = [
@@ -43,7 +66,8 @@ class Order(models.Model):
     def time_since_placed(self):
         #Calculate time since placed
         if self.created_at:
-            return str(timezone.now() - self.created_at)
+            delta = timezone.now() - self.created_at
+            return format_timedelta(delta)
         return "N/A"
       
     def time_in_preparing(self):
@@ -52,7 +76,8 @@ class Order(models.Model):
             return "N/A"
         
         end_time = self.ready_at or timezone.now()
-        return str(end_time - self.preparing_at) 
+        delta = end_time - self.preparing_at
+        return format_timedelta(delta)
 
     def time_waiting_for_delivery(self):
         #Calculate time order has been ready but not serverd
@@ -60,13 +85,15 @@ class Order(models.Model):
         if not self.ready_at:
             return "N/A"
         end_time = self.served_at or timezone.now()
-        return str(end_time - self.ready_at)
+        delta = end_time - self.ready_at
+        return format_timedelta(delta)
 
     def total_time(self):
         #Calculate total time from placed to served
         if not self.served_at:
             return "In Progress"
-        return str(self.served_at - self.created_at)
+        delta = self.served_at - self.created_at
+        return format_timedelta(delta)
 
     def is_delayed(self):
         # Check if the order is delayed (>30 minutes)
