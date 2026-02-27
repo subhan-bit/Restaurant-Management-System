@@ -1,34 +1,66 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.forms import ModelForm
-from .models import Order
+from django.http import JsonResponse
+from menu.services.menu.basket import Basket
+from menu.models import MenuItem
+from .models import Order, OrderItem
 
-# Create your views here.
-# NOTE: For this project use FBV's (Function Based Views) not CBV's (Class Based Views) until the entire team is comfortable in working in the latter.
-
-
-class OrderForm(ModelForm):
-    class Meta:
-        model = Order
-        fields = ['menu_item', 'name', 'table']
-
-
-def create(request):
-    # retrieve menu_item_id from URL 
-    menu_item_id = request.GET.get('menu_item_id')
-    initial = {}
-    if menu_item_id:
-        initial['menu_item'] = menu_item_id
-    
-    if request.method == 'POST':
-        form = OrderForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Order created successfully!')
-            return redirect('index')
-    else:
-        form = OrderForm(initial=initial)
-    return render(request, 'orders/order_form.html', {'form': form})
 
 def checkout(request):
-    return render(request, "orders/checkout.html")
+    """Display basket items and checkout form. Handle order creation on POST."""
+    basket = Basket(request)
+    basket_items = basket.get_items()
+    
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        table = request.POST.get('table', '').strip()
+        
+        # Validate form input
+        if not name or not table:
+            return render(request, 'orders/checkout.html', {
+                'basket_items': basket_items,
+                'basket_total': basket.get_total(),
+                'error': 'Please provide both name and table number.'
+            })
+        
+        # Check if basket is empty
+        if not basket_items:
+            return redirect('menu:menu_full')
+        
+        # Create the Order
+        order = Order.objects.create(
+            name=name,
+            table=table,
+        )
+        
+        # Create OrderItem entries for each basket item
+        for item in basket_items:
+            OrderItem.objects.create(
+                order=order,
+                menu_item=item['menu_item'],
+                quantity=item['quantity'],
+                price=item['menu_item'].price
+            )
+        
+        # Clear the basket
+        basket.clear()
+        
+        return redirect('orders:order_success', order_id=order.id)
+    
+    return render(request, 'orders/checkout.html', {
+        'basket_items': basket_items,
+        'basket_total': basket.get_total(),
+    })
+
+
+def order_success(request, order_id):
+    """Display order confirmation page."""
+    try:
+        order = Order.objects.get(id=order_id)
+    except Order.DoesNotExist:
+        return redirect('menu:menu_full')
+    
+    return render(request, 'orders/order_success.html', {
+        'order': order,
+        'order_items': order.items.all()
+    })

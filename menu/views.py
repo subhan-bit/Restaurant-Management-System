@@ -1,5 +1,6 @@
 from decimal import Decimal, InvalidOperation
 from menu.services.menu.basket import Basket
+from django.conf import settings
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
@@ -71,6 +72,7 @@ def menu_full(request):
         "basket_items": basket.get_items(),
         "basket_total": basket.get_total(),
         "filters": request.GET,
+        "media_url": settings.MEDIA_URL,
     }
     return render(request, "menu/menu_full.html", context)
 

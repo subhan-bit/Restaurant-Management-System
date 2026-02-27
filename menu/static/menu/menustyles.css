@@ -46,6 +46,22 @@
     height: 275px;
     background-color: gray;
     border-radius: 4px;
+    overflow: hidden;
+}
+
+.menu-image,
+.image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.menu-image {
+    object-fit: cover;
+}
+
+.image-placeholder {
+    background: linear-gradient(135deg, #d9d9d9, #bfbfbf);
 }
 
 .info-section {
@@ -129,6 +145,7 @@ h1 {
     overflow-y: auto;
     box-shadow: -2px 0 10px rgba(0,0,0,0.1);
     z-index: 1000;
+    box-sizing: border-box;
 }
 
 .basket-sidebar h3 {
@@ -267,6 +284,7 @@ h1 {
     transition: background 0.3s;
     border: none;
     cursor: pointer;
+    box-sizing: border-box;
 }
 
 .btn-checkout:hover {

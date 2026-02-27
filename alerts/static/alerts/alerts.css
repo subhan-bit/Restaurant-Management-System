@@ -1,0 +1,46 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f7f9f4;
+    margin: 10px;
+    padding: 10px;
+}
+
+.alert-container {
+    max-width: 800px;
+    margin: 50px auto;
+    background-color: #3ea1cc;
+    padding: 30px;
+    border-radius: 6px;
+}
+
+.alert-container h1 {
+    margin-top: 0;
+}
+
+.alert-box {
+    background-color: #fcfbfb;
+    border: 1px solid #ddd;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.alert-description {
+    color: #040000;
+    margin-bottom: 20px;
+}
+
+
+.button {
+    display: inline-block;
+    padding: 10px 15px;
+    background-color: #181919;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.button:hover {
+    background-color: #1952ae;
+}
+
+

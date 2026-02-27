@@ -41,10 +41,16 @@
     {% if items %}
       <div class="main-contents">
         <div class="menu-grid">
+
           {% for item in items %}
             <div class="menu-item">
+
               <div class="image-section">
-                <!-- placeholder for image -->
+                {% if item.image %}
+                  <img class="menu-image" src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+                {% else %}
+                  <div class="image-placeholder"></div>
+                {% endif %}
               </div>
 
               <div class="info-section">
@@ -78,8 +84,6 @@
                   <div class="button-group">
                     <!-- ✅ FIXED (no inline JS) -->
                     <button class="add-basket-button" data-item-id="{{ item.id }}" type="button">Add to Basket</button>
-
-                    <a class="order-button" href="{% url 'orders:create' %}?menu_item_id={{ item.id }}">Order Now</a>
                   </div>
                 </div>
               </div>
@@ -131,7 +135,7 @@
           <span class="total-price">£{{ basket_total|floatformat:2 }}</span>
         </div>
 
-        <a href="{% url 'orders:create' %}" class="btn-checkout">Proceed to Checkout</a>
+        <a href="{% url 'orders:checkout' %}" class="btn-checkout">Proceed to Checkout</a>
       {% else %}
         <div class="empty-basket">
           <p>Your basket is empty</p>

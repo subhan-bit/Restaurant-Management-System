@@ -1,1 +1,53 @@
-<h1>This is the alerts index</h1>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Alerts</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}">
+</head>
+
+<body>
+
+    <div class="alert-container">
+        <h1>Alerts for staff</h1>
+
+        <p class="alert-description">
+            Important alerts.
+        </p>
+
+        <div class="alert-box">
+
+            {% if alerts %}
+            {% for alert in alerts %}
+            <div class="single-alert">
+                <p>
+                    {{ alert.message }}
+                </p>
+
+                <form method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                    <button type="submit" class="button">
+                        Served
+                    </button>
+                </form>
+
+            </div>
+            {% endfor %}
+            {% else %}
+            <p>No alerts to show right now.</p>
+            {% endif %}
+
+        </div>
+
+        <a href="/" class="button">Home</a>
+        <a href="/menu/full/" class="button">Back to Menu</a>
+
+    </div>
+
+</body>
+
+</html>

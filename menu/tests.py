@@ -28,13 +28,13 @@ class MenuListViewTests(TestCase):
             available=False,
         )
 
-    def test_menu_list_view_status_code(self):
-        url = reverse("menu:menu_list")
+    def test_menu_full_view_status_code(self):
+        url = reverse("menu:menu_full")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
 
-    def test_menu_list_shows_only_available_items(self):
-        url = reverse("menu:menu_list")
+    def test_menu_full_shows_only_available_items(self):
+        url = reverse("menu:menu_full")
         response = self.client.get(url)
 
         items = response.context["items"]
@@ -42,6 +42,25 @@ class MenuListViewTests(TestCase):
         self.assertIn(self.available_item, items)
         for item in items:
             self.assertTrue(item.available)
+
+    def test_menu_list_renders_dietary_data(self):
+        # Create one item with the new data
+        MenuItem.objects.create(
+            name="Vegan Pizza",
+            price=5.00,
+            calories=400,
+            is_vegan=True,
+            allergies="Gluten",
+            available=True
+        )
+        
+        url = reverse("menu:menu_full")
+        response = self.client.get(url)
+        
+        # Verify only the new data fields are present in the HTML
+        self.assertContains(response, "Gluten")
+        self.assertContains(response, "Vegan")
+        self.assertContains(response, "400 kcal")        
 
 
 class BasketServiceTests(TestCase):
@@ -130,3 +149,45 @@ class MenuItemModelTests(TestCase):
             allergies="",  # should be allowed
         )
         self.assertEqual(item.allergies, "")
+class MenuFilterTests(TestCase):
+    def setUp(self):
+        # 1. Create a Vegan item
+        self.vegan_salad = MenuItem.objects.create(
+            name="Vegan Salad",
+            price=5.00,
+            calories=200,
+            is_vegan=True,
+            is_vegetarian=True,
+            available=True
+        )
+        # 2. Create a Meat item (Not Vegan/Not Vegetarian)
+        self.meat_burger = MenuItem.objects.create(
+            name="Beef Burger",
+            price=10.00,
+            calories=800,
+            is_vegan=False,
+            is_vegetarian=False,
+            allergies="Gluten",
+            available=True
+        )
+
+    def test_filter_vegan_checkbox(self):
+        # Simulate checking the 'Vegan' checkbox in the teammate's form
+        url = reverse("menu:menu_full") + "?vegan=1"
+        response = self.client.get(url)
+        self.assertContains(response, "Vegan Salad")
+        self.assertNotContains(response, "Beef Burger")
+
+    def test_filter_by_max_calories(self):
+        # Simulate entering '300' in the max calories input
+        url = reverse("menu:menu_full") + "?max_calories=300"
+        response = self.client.get(url)
+        self.assertContains(response, "Vegan Salad")
+        self.assertNotContains(response, "Beef Burger")
+
+    def test_search_by_name(self):
+        # Simulate entering 'Salad' in the search bar
+        url = reverse("menu:menu_full") + "?q=Salad"
+        response = self.client.get(url)
+        self.assertContains(response, "Vegan Salad")
+        self.assertNotContains(response, "Beef Burger")
