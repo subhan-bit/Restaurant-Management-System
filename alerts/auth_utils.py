@@ -13,7 +13,7 @@ def restaurant_login(request):
 
         if user is not None:
             login(request, user)
-            return redirect("alerts:dashboard")
+            return redirect("alerts:index")
         else:
             messages.error(request, "Invalid username or password")
 
