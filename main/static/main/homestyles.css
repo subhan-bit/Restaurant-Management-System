@@ -1,3 +1,26 @@
+/* Track Order Button in Top Bar */
+.track-order-btn {
+    background: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    animation: pulse-green 2s infinite;
+    margin-left: 40px; /* Added to match .bar-button spacing */
+}
+
+.track-order-btn:hover {
+    background: #218838;
+    transform: scale(1.05);
+    transition: all 0.2s;
+}
+
 .top-bar {
     background-color: rgb(26, 177, 236);
     color: white;
