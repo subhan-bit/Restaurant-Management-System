@@ -1,3 +1,4 @@
+from django.shortcuts import render, redirect, get_object_or_404
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.http import JsonResponse
@@ -59,8 +60,20 @@ def order_success(request, order_id):
         order = Order.objects.get(id=order_id)
     except Order.DoesNotExist:
         return redirect('menu:menu_full')
+
+    # Save the order ID to session for the home page button
+    request.session['last_order_id'] = order_id
     
     return render(request, 'orders/order_success.html', {
         'order': order,
         'order_items': order.items.all()
+    })
+
+def track_order(request, order_id):
+    """Track order status with visual progress indicator."""
+    order = get_object_or_404(Order, id=order_id)
+    
+    return render(request, 'orders/order_track.html', {
+        'order': order,
+        'order_items': order.items.all(),
     })
