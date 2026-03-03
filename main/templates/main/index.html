@@ -24,16 +24,13 @@
       <img class="background-image" src="{% static 'main/images/home-image.avif' %}">
       <p class="image-text">Ready to Eat?</p>
 
-      <!-- BUTTON WRAPPER (prevents overlapping) -->
-      <a class="image-button" href="{% url 'menu:menu_full' %}">
-  Browse Menu
-</a>
-
-<button onclick="callWaiter()" class="call-waiter-button" type="button">
-  Call Waiter
-</button>
-
-
+      <div class="hero-buttons">
+        <a class="image-button" href="{% url 'menu:menu_full' %}">
+          Browse Menu
+        </a>
+        <button onclick="callWaiter()" class="call-waiter-button" type="button">
+          Call Waiter
+        </button>
       </div>
     </div>
 
