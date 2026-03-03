@@ -12,36 +12,49 @@
 <body>
 
     <div class="alert-container">
-        <h1>Alerts for staff</h1>
+        <h1>Alerts for Staff</h1>
 
-        <p class="alert-description">
-            Important alerts.
-        </p>
+        <h2>Active Alerts</h2>
 
         <div class="alert-box">
 
             {% if alerts %}
-            {% for alert in alerts %}
-            <div class="single-alert">
-                <p>
-                    {{ alert.message }}
-                </p>
+                {% for alert in alerts %}
+                    <div class="single-alert">
+                        <p>
+                            {% if alert.message %}
+                                {{ alert.message }}
+                            {% else %}
+                                🚨 Table {{ alert.table_number }} is calling a waiter!
+                            {% endif %}
+                            <br>
+                            <small>{{ alert.created_at }}</small>
+                        </p>
 
-                <form method="POST" style="display:inline;">
-                    {% csrf_token %}
-                    <input type="hidden" name="alert_id" value="{{ alert.id }}">
-                    <button type="submit" class="button">
-                        Served
-                    </button>
-                </form>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="alert_id" value="{{ alert.id }}">
 
-            </div>
-            {% endfor %}
+                            {% if alert.message %}
+                                <input type="hidden" name="alert_type" value="order">
+                            {% else %}
+                                <input type="hidden" name="alert_type" value="waiter">
+                            {% endif %}
+
+                            <button type="submit" class="button">
+                                Served
+                            </button>
+                        </form>
+
+                    </div>
+                {% endfor %}
             {% else %}
-            <p>No alerts to show right now.</p>
+                <p>No alerts to show right now.</p>
             {% endif %}
 
         </div>
+
+        <br>
 
         <a href="/" class="button">Home</a>
         <a href="/menu/full/" class="button">Back to Menu</a>

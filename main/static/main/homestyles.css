@@ -84,10 +84,6 @@ div {
 }
 
 .image-button {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    top: 60%;
     font-size: 20px;
     font-weight: bold;
     padding: 20px;
@@ -131,4 +127,42 @@ h1 {
     padding-bottom: 30px;
     padding-left: 20px;
     color: rgb(26, 177, 236);
+}
+
+.call-waiter-button {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 20px 40px;
+    color: white;
+    background-color: rgb(26, 177, 236);
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.call-waiter-button:hover {
+    background-color: rgb(21,136,182);
+}
+
+.confirmation-message {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 82%;
+    color: white;
+    font-size: 20px;
+    display: none;
+}
+
+.hero-buttons {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 64%;
+    display: flex;
+    gap: 16px;
+    align-items: center;
 }
