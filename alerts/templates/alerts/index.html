@@ -14,7 +14,7 @@
     <div class="alert-container">
         <h1>Alerts for Staff</h1>
 
-        <h2>Waiter Alerts</h2>
+        <h2>Active Alerts</h2>
 
         <div class="alert-box">
 
@@ -22,7 +22,11 @@
                 {% for alert in alerts %}
                     <div class="single-alert">
                         <p>
-                            🚨 Table {{ alert.table_number }} is calling a waiter!
+                            {% if alert.message %}
+                                {{ alert.message }}
+                            {% else %}
+                                🚨 Table {{ alert.table_number }} is calling a waiter!
+                            {% endif %}
                             <br>
                             <small>{{ alert.created_at }}</small>
                         </p>
@@ -30,6 +34,13 @@
                         <form method="POST">
                             {% csrf_token %}
                             <input type="hidden" name="alert_id" value="{{ alert.id }}">
+
+                            {% if alert.message %}
+                                <input type="hidden" name="alert_type" value="order">
+                            {% else %}
+                                <input type="hidden" name="alert_type" value="waiter">
+                            {% endif %}
+
                             <button type="submit" class="button">
                                 Served
                             </button>
