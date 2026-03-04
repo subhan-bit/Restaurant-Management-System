@@ -16,6 +16,9 @@
           <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
           <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
           <a class="bar-button" href="/admin/">ADMIN</a>
+          {% if last_order_id %}
+              <a class="bar-button track-button" href="{% url 'orders:track_order' last_order_id %}">TRACK ORDER</a>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -111,3 +114,6 @@
 
   </body>
 </html>
+
+
+
