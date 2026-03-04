@@ -106,6 +106,7 @@
     font-weight: bold;
     color: white;
     transition: background-color 0.3s;
+    margin-right: 16px;
 }
 
 .apply-button:hover {
@@ -155,8 +156,30 @@
     margin-bottom: 20px;
 }
 
-input {
-    min-height: 26px;
+.filters-checkbox {
+    margin-right: 16px;
+}
+
+.filter-div {
+    margin-left: auto;
+    margin-right: auto;
+    margin: auto;
+}
+
+.filter-input {
+    margin-right: 18px;
+}
+
+.filters-container {
+    display: grid;
+    column-gap: 10px;
+    row-gap: 30px;
+    margin: auto;
+    justify-content: center;
+    align-items: center;
+    max-width: 1200px;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 390px));
 }
 
 body {
