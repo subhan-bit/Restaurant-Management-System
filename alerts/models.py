@@ -1,4 +1,6 @@
 from django.db import models
+from django.contrib.auth.models import User
+from django.utils import timezone
 from orders.models import Order
 
 class Alert(models.Model):
@@ -11,3 +13,38 @@ class Alert(models.Model):
 
 
 # Create your models here.
+class Table(models.Model):
+    number = models.IntegerField(unique=True)
+
+    def __str__(self):
+        return f"Table {self.number}"
+
+class Waiter(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.user.username
+
+class TableAssignemnt(models.Model):
+    table = models.ForeignKey(Table, on_delete=models.CASCADE)
+    waiter = models.ForeignKey(Waiter, on_delete=models.CASCADE)
+
+    started_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["table"],
+                condition=models.Q(ended_at__isnull=True),
+                name="one_active_waiter_per_table"
+            )
+        ]
+
+    def close(self):
+        self.ended_at = timezone.now()
+        self.save()
+
+    def __str__(self):
+        return f"{self.waiter} → {self.table}"
+    
