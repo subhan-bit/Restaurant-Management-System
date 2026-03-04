@@ -87,6 +87,25 @@
         border-bottom: 1px solid #eee;
         padding-bottom: 10px;
       }
+      .payment-terminal {
+        margin-top: 24px;
+        border-top: 1px solid #eee;
+        padding-top: 20px;
+      }
+      .payment-terminal h3 {
+        margin: 0 0 14px;
+        font-size: 16px;
+      }
+      .payment-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .payment-note {
+        margin: 12px 0 0;
+        font-size: 12px;
+        color: #666;
+      }
       .form-group {
         margin-bottom: 16px;
       }
@@ -141,6 +160,10 @@
       .btn-primary:hover {
         background-color: #0056b3;
       }
+      .btn-primary:disabled {
+        background-color: #8ab8ea;
+        cursor: not-allowed;
+      }
       .btn-secondary {
         background-color: #6c757d;
         color: white;
@@ -159,6 +182,9 @@
 
       @media (max-width: 768px) {
         .checkout-content {
+          grid-template-columns: 1fr;
+        }
+        .payment-row {
           grid-template-columns: 1fr;
         }
       }
@@ -204,14 +230,70 @@
               {% csrf_token %}
               <div class="form-group">
                 <label for="name">Name *</label>
-                <input type="text" id="name" name="name" required placeholder="Enter your name" />
+                <input type="text" id="name" name="name" required placeholder="Enter your name" value="{{ name_value|default:'' }}" />
               </div>
               <div class="form-group">
                 <label for="table">Table Number *</label>
-                <input type="text" id="table" name="table" required placeholder="Enter table number" />
+                <input type="text" id="table" name="table" required placeholder="Enter table number" value="{{ table_value|default:'' }}" />
+              </div>
+
+              <div class="payment-terminal">
+                <h3>Mock Payment Terminal</h3>
+                <div class="form-group">
+                  <label for="cardholder_name">Cardholder Name *</label>
+                  <input
+                    type="text"
+                    id="cardholder_name"
+                    name="cardholder_name"
+                    required
+                    placeholder="Name on card"
+                    value="{{ cardholder_name_value|default:'' }}"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="card_number">Card Number *</label>
+                  <input
+                    type="text"
+                    id="card_number"
+                    name="card_number"
+                    required
+                    inputmode="numeric"
+                    maxlength="19"
+                    placeholder="1234 5678 9012 3456"
+                    value="{{ card_number_value|default:'' }}"
+                  />
+                </div>
+                <div class="payment-row">
+                  <div class="form-group">
+                    <label for="expiry_date">Expiry (MM/YY) *</label>
+                    <input
+                      type="text"
+                      id="expiry_date"
+                      name="expiry_date"
+                      required
+                      maxlength="5"
+                      placeholder="MM/YY"
+                      value="{{ expiry_date_value|default:'' }}"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="cvv">CVV *</label>
+                    <input
+                      type="password"
+                      id="cvv"
+                      name="cvv"
+                      required
+                      inputmode="numeric"
+                      maxlength="4"
+                      placeholder="123"
+                      value="{{ cvv_value|default:'' }}"
+                    />
+                  </div>
+                </div>
+                <p class="payment-note">This is a demo terminal.</p>
               </div>
               <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Confirm Order</button>
+                <button type="submit" class="btn btn-primary" id="confirm-order-btn" disabled>Confirm Order</button>
                 <a href="{% url 'menu:menu_full' %}" class="btn btn-secondary">Cancel</a>
               </div>
             </form>
@@ -225,5 +307,30 @@
         </div>
       {% endif %}
     </div>
+    <script>
+      const paymentRequiredFields = [
+        document.getElementById('cardholder_name'),
+        document.getElementById('card_number'),
+        document.getElementById('expiry_date'),
+        document.getElementById('cvv')
+      ].filter(Boolean);
+
+      const confirmOrderButton = document.getElementById('confirm-order-btn');
+
+      function toggleConfirmButton() {
+        if (!confirmOrderButton || paymentRequiredFields.length === 0) {
+          return;
+        }
+
+        const allFilled = paymentRequiredFields.every((field) => field.value.trim().length > 0);
+        confirmOrderButton.disabled = !allFilled;
+      }
+
+      paymentRequiredFields.forEach((field) => {
+        field.addEventListener('input', toggleConfirmButton);
+      });
+
+      toggleConfirmButton();
+    </script>
   </body>
 </html>

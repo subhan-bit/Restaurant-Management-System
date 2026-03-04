@@ -11,3 +11,10 @@ class Alert(models.Model):
 
 
 # Create your models here.
+class WaiterCall(models.Model):
+    table_number = models.IntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_resolved = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Table {self.table_number} - {self.created_at}"
