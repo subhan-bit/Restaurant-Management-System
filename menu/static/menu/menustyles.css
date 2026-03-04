@@ -310,21 +310,11 @@ h1 {
 
 /* Main content adjustment */
 body {
-    margin-right: 370px;
+    margin-right: 358px;
 }
 
 /* Responsive Design */
-@media (max-width: 1024px) {
-    body {
-        margin-right: 0;
-    }
-    
-    .basket-sidebar {
-        width: 300px;
-    }
-}
-
-@media (max-width: 768px) {
+@media (max-width: 812px) {
     .basket-sidebar {
         width: 100%;
         height: auto;
@@ -333,6 +323,9 @@ body {
         border-top: 2px solid #e0e0e0;
         margin-top: 20px;
         position: static;
+    }
+    body {
+        margin-right: 0;
     }
 }
 
