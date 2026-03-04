@@ -20,7 +20,7 @@
         </div>
       </div>
     </div>
-
+    <div class="filters-box">
     <form method="get" style="margin: 12px 0; display: flex; gap: 10px; flex-wrap: wrap;">
       <input type="text" name="q" placeholder="Search name..."
              value="{{ filters.q|default_if_none:'' }}" />
@@ -47,7 +47,7 @@
       <button type="submit">Apply</button>
       <a href="?" style="align-self:center;">Clear</a>
     </form>
-
+    </div>
     {% if items %}
       <div class="main-contents">
         <div class="menu-grid">

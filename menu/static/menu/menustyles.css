@@ -116,8 +116,14 @@
     font-weight: bold;
 }
 
+.filters-box {
+    max-width: 1190px;
+    margin: auto;
+    margin-bottom: 20px;
+}
+
 body {
-    padding-top: 120px;
+    padding-top: 80px;
     padding-bottom: 300px;
     min-height: 800px;
 }
@@ -136,9 +142,9 @@ h1 {
 .basket-sidebar {
     position: fixed;
     right: 0;
-    top: 80px;
+    top: 65px;
     width: 350px;
-    height: calc(100vh - 80px);
+    height: calc(100vh - 65px);
     background: #ffffff;
     border-left: 2px solid #e0e0e0;
     padding: 20px;
@@ -311,6 +317,7 @@ h1 {
 /* Main content adjustment */
 body {
     margin-right: 358px;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 /* Responsive Design */
