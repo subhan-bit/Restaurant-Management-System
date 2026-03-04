@@ -97,6 +97,39 @@
     text-decoration: none;
 }
 
+.apply-button {
+    background-color: rgb(26, 177, 236);
+    border-style: none;
+    border-radius: 5px;
+    font-size: 14px;
+    padding: 8px 16px;
+    font-weight: bold;
+    color: white;
+    transition: background-color 0.3s;
+}
+
+.apply-button:hover {
+    background-color: #007bff;
+    cursor: pointer;
+}
+
+.clear-button {
+    align-self: center;
+    background-color: rgb(26, 177, 236);
+    border-style: none;
+    border-radius: 5px;
+    font-size: 14px;
+    padding: 8px 16px;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+
+.clear-button:hover {
+    background-color: #007bff;
+}
+
 .item-description {
     overflow-wrap: break-word;
 }
@@ -120,6 +153,10 @@
     max-width: 1190px;
     margin: auto;
     margin-bottom: 20px;
+}
+
+input {
+    min-height: 26px;
 }
 
 body {
@@ -158,7 +195,7 @@ h1 {
     margin-top: 0;
     font-size: 1.5rem;
     color: #333;
-    border-bottom: 2px solid #007bff;
+    border-bottom: 2px solid rgb(26, 177, 236);
     padding-bottom: 10px;
     margin-bottom: 20px;
 }
@@ -190,7 +227,7 @@ h1 {
 }
 
 .item-quantity {
-    background: #007bff;
+    background-color: rgb(26, 177, 236);
     color: white;
     padding: 3px 10px;
     border-radius: 12px;
@@ -376,7 +413,7 @@ body {
 
 .add-basket-button {
     padding: 8px 16px;
-    background: #007bff;
+    background-color: rgb(26, 177, 236);
     color: white;
     border: none;
     border-radius: 4px;
@@ -384,10 +421,11 @@ body {
     font-weight: 600;
     transition: background 0.3s;
     font-size: 0.9rem;
+    width: 100%;
 }
 
 .add-basket-button:hover {
-    background: #0056b3;
+    background-color: #007bff;
 }
 
 .order-button {
