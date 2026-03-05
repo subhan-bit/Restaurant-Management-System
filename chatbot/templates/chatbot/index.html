@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Help and support</title>
+</head>
+<body>
+
+<h2>Help chatbot</h2>
+
+<div id="chat-box" style="border:1px solid #7096c8; height:250px; overflow:auto; padding:10px;"></div>
+
+<input type="text" id="user-input" placeholder="Ask something...">
+<button onclick="sendMessage()">Send</button>
+
+<script>
+const FAQ = [
+  {
+    keywords: ["hours", "open", "closing"],
+    reply: "We are open from 10:00 to 22:00 every day."
+  },
+  {
+    keywords: ["menu", "food"],
+    reply: "You can view the menu from the Menu page."
+  },
+  {
+    keywords:["popular", "item","recommend","best"],
+    reply:"The dish that most customer like is chicken tikka"
+  },
+  {
+    keywords: ["allergy", "gluten", "nuts"],
+    reply: "Allergen information is available for each dish."
+  },
+  {
+    keywords: ["order", "track"],
+    reply: "You can track your order in the Orders section."
+  },
+  {
+    keywords: ["price", "cost"],
+    reply: "Prices are shown next to each item on the menu."
+  }
+];
+
+function sendMessage() {
+    const input = document.getElementById("user-input");
+    const message = input.value.toLowerCase();
+
+    if (!message) return;
+
+    addMessage("You", message);
+
+    let response = "Sorry, I didn’t understand that.";
+
+    for (let item of FAQ) {
+        for (let word of item.keywords) {
+            if (message.includes(word)) {
+                response = item.reply;
+                break;
+            }
+        }
+    }
+
+    addMessage("Assistant", response);
+    input.value = "";
+}
+
+function addMessage(sender, text) {
+    const box = document.getElementById("chat-box");
+    const div = document.createElement("div");
+    div.innerText = sender + ": " + text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+</script>
+
+</body>
+</html>
