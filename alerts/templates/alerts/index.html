@@ -6,60 +6,83 @@
     <title>Alerts</title>
 
     {% load static %}
-    <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}">
+    <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}"/>
+    <link rel="stylesheet" href="{% static 'shared/navbar.css' %}"/>
 </head>
 
 <body>
+    <div class="top-bar">
+      <div class="bar-contents">
+        <div class="left-section">
+          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
+        </div>
+        <div class="right-section">
+          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
+          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
+          <a class="bar-button" href="/admin/">ADMIN</a>
+        </div>
+      </div>
+    </div>
 
     <div class="alert-container">
-        <h1>Alerts for staff</h1>
+        <h1>Alerts for Staff</h1>
 
-        <p class="alert-description">
-            Important alerts.
-        </p>
+        <h2>Active Alerts</h2>
 
         <div class="alert-box">
             {% if alerts %}
                 {% for alert in alerts %}
-                    {% if alert.help_requested %}
-                        {% if not alert.resolved %}
-                            <!-- Help Request Alert -->
-                            <div class="single-alert">
-                                <p>
-                                    Customer at Order {{ alert.order_item.id }} needs assistance.
-                                </p>
+                    <div class="single-alert">
+    <p>
+        {% if alert.help_requested %}
+            Customer at Order {{ alert.order_item.id }} needs assistance.
+        {% elif alert.message %}
+            {{ alert.message }}
+        {% else %}
+            🚨 Table {{ alert.table_number }} is calling a waiter!
+        {% endif %}
+        <br>
+        <small>{{ alert.created_at }}</small>
+    </p>
 
-                                <form action="{% url 'alerts:resolve_alert' alert.id %}" method="POST" style="display:inline;">
-                                    {% csrf_token %}
-                                    <button type="submit" class="button resolve-button">Issue Resolved</button>
-                                </form>
-                            </div>
-                        {% endif %}
-                    {% else %}
-                        <!-- Regular Order Ready Alert -->
-                        <div class="single-alert">
-                            <p>Order {{ alert.order_item.id }} is ready</p>
+    {% if alert.help_requested and not alert.resolved %}
+        <!-- Resolve Help Request -->
+        <form action="{% url 'alerts:resolve_alert' alert.id %}" method="POST" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="button resolve-button">
+                Issue Resolved
+            </button>
+        </form>
+    {% else %}
+        <!-- Served Button -->
+        <form method="POST" style="display:inline;">
+    {% csrf_token %}
+    <input type="hidden" name="alert_id" value="{{ alert.id }}">
+    <input type="hidden" name="alert_type" value="order"> <!-- NEW -->
+    <button type="submit" class="button">
+        Served
+    </button>
+</form>
 
-                            <form method="POST" style="display:inline;">
-                                {% csrf_token %}
-                                <input type="hidden" name="alert_id" value="{{ alert.id }}">
-                                <button type="submit" class="button">Served</button>
-                            </form>
-
-                            {% if not alert.help_requested %}
-                                <form action="{% url 'alerts:create_help_request' alert.order_item.id %}" method="POST">
-                                    {% csrf_token %}
-                                    <button type="submit" class="button help-button">Request Help</button>
-                                </form>
-                            {% endif %}
-                        </div>
-                    {% endif %}
+        {% if not alert.help_requested and alert.order_item %}
+<form action="{% url 'alerts:create_help_request' alert.order_item.id %}" method="POST" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" class="button help-button">
+        Request Help
+    </button>
+</form>
+{% endif %}
+    {% endif %}
+</div>
+                   
                 {% endfor %}
             {% else %}
                 <p>No alerts to show right now.</p>
             {% endif %}
 
         </div>
+
+        <br>
 
         <a href="/" class="button">Home</a>
         <a href="/menu/full/" class="button">Back to Menu</a>

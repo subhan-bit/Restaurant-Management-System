@@ -99,6 +99,42 @@
         text-align: right;
         font-weight: 600;
       }
+      /* Track Order Call-to-Action */
+      .track-cta {
+        background-color: white;
+        color: black;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        border: 1px solid #dee2e6;
+      }
+      .track-cta h3 {
+        margin: 0 0 10px 0;
+        font-size: 18px;
+      }
+      .track-cta p {
+        margin: 0 0 15px 0;
+        font-size: 14px;
+        opacity: 0.9;
+      }
+      .btn-track {
+        background: white;
+        color: black;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      }
+      .btn-track:hover {
+        background-color: rgb(200, 199, 199)
+      }
+
       .btn-group {
         display: flex;
         gap: 10px;
@@ -178,6 +214,15 @@
           {% endfor %}
         </div>
       {% endif %}
+
+            <!-- Track Order CTA -->
+      <div class="track-cta">
+        <h3>Track Your Order</h3>
+        <p>Watch your order progress in real-time</p>
+        <a href="{% url 'orders:track_order' order.id %}" class="btn-track">
+          Track Order #{{ order.id }}
+        </a>
+      </div>
 
       <div class="btn-group">
         <a href="{% url 'menu:menu_full' %}" class="btn btn-primary">Back to Menu</a>
