@@ -32,6 +32,18 @@ class TableAssignemnt(models.Model):
     started_at = models.DateTimeField(auto_now_add=True)
     ended_at = models.DateTimeField(null=True, blank=True)
 
+    def clean(self):
+        if self.ended_at is None:
+            active = TableAssignemnt.objects.filter(
+                table=self.table,
+                ended_at__isnull=True
+            ).exclude(pk=self.pk)
+
+            if active.exists():
+                raise ValidationError(
+                    f"{self.table} already has an active waiter assigned."
+                )
+
     class Meta:
         constraints = [
             models.UniqueConstraint(

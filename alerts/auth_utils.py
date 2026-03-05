@@ -27,4 +27,4 @@ def restaurant_logout(request):
 
 @login_required
 def dashboard(request):
-    return render(request, "alerts/dashboard.html")
+    return render(request, "alerts/inhdex.html")
