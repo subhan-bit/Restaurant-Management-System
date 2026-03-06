@@ -140,9 +140,20 @@ def order_success(request, order_id):
 
 def track_order(request, order_id):
     """Track order status with visual progress indicator."""
-    order = get_object_or_404(Order, id=order_id)
+    # Handle deleted orders
+    try:
+        order = Order.objects.get(id=order_id)
+    except Order.DoesNotExist:
+        return render(request, 'orders/order_not_found.html', {
+            'order_id': order_id
+        })
+    
+    # Check if order is completed (no need to auto-refresh)
+    auto_refresh = order.status not in ['SERVED', 'CANCELLED']
     
     return render(request, 'orders/order_track.html', {
         'order': order,
         'order_items': order.items.all(),
+        'auto_refresh': auto_refresh,
     })
+    
