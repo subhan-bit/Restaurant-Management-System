@@ -122,7 +122,6 @@ def checkout(request):
         'basket_total': basket.get_total(),
     })
 
-
 def order_success(request, order_id):
     """Display order confirmation page."""
     try:
@@ -139,21 +138,39 @@ def order_success(request, order_id):
     })
 
 def track_order(request, order_id):
-    """Track order status with visual progress indicator."""
-    # Handle deleted orders
-    try:
-        order = Order.objects.get(id=order_id)
-    except Order.DoesNotExist:
-        return render(request, 'orders/order_not_found.html', {
-            'order_id': order_id
-        })
+    """Track orders - show dropdown to select customer, then show their orders."""
+        
+    # Get all unique customer combinations (name + table)
+    customers = Order.objects.values('name', 'table').distinct().order_by('name', 'table')
     
-    # Check if order is completed (no need to auto-refresh)
-    auto_refresh = order.status not in ['SERVED', 'CANCELLED']
+    # Get selected customer from query params
+    selected_name = request.GET.get('name', '')
+    selected_table = request.GET.get('table', '')
+    
+    # Initialize variables
+    customer_orders = []
+    searched = False
+    
+    # If customer is selected, get their orders
+    if selected_name and selected_table:
+        searched = True
+        customer_orders = Order.objects.filter(
+            name=selected_name,
+            table=selected_table
+        ).order_by('created_at').prefetch_related('items__menu_item')
+    
+    # Check if order is completed (for auto-refresh)
+    auto_refresh = False
+    if customer_orders:
+        # Auto-refresh if ANY order is not completed
+        auto_refresh = any(order.status not in ['SERVED', 'CANCELLED'] for order in customer_orders)
     
     return render(request, 'orders/order_track.html', {
-        'order': order,
-        'order_items': order.items.all(),
+        'customers': customers,
+        'selected_name': selected_name,
+        'selected_table': selected_table,
+        'customer_orders': customer_orders,
+        'searched': searched,
         'auto_refresh': auto_refresh,
     })
     
