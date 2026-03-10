@@ -177,7 +177,11 @@ class CheckoutViewTest(TestCase):
         
         data = {
             'name': 'John Doe',
-            'table': '5'
+            'table': '5',
+            'cardholder_name': 'John Doe',
+            'card_number': '4242 4242 4242 4242',
+            'expiry_date': '12/30',
+            'cvv': '123',
         }
         response = self.client.post(reverse('orders:checkout'), data)
         
@@ -200,7 +204,14 @@ class CheckoutViewTest(TestCase):
         }
         session.save()
         
-        data = {'name': 'Jane Doe', 'table': '3'}
+        data = {
+            'name': 'Jane Doe',
+            'table': '3',
+            'cardholder_name': 'Jane Doe',
+            'card_number': '4111 1111 1111 1111',
+            'expiry_date': '11/30',
+            'cvv': '321',
+        }
         response = self.client.post(reverse('orders:checkout'), data)
         
         # Get the new session

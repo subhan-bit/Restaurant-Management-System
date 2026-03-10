@@ -4,6 +4,7 @@
     <title>Oaxaca</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'main/homestyles.css' %}" />
+    <link rel="stylesheet" href="{% static 'shared/navbar.css' %}" />
   </head>
 
   <body>
@@ -16,15 +17,29 @@
           <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
           <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
           <a class="bar-button" href="/admin/">ADMIN</a>
+          {% if last_order_id %}
+              <a class="bar-button track-button" href="{% url 'orders:track_order' last_order_id %}">TRACK ORDER</a>
+          {% endif %}
         </div>
       </div>
     </div>
+
     <div class="background-image-wrapper">
       <img class="background-image" src="{% static 'main/images/home-image.avif' %}">
       <p class="image-text">Ready to Eat?</p>
-      <a class="image-button" href="{% url 'menu:menu_full' %}">Browse Menu</a>
+
+      <div class="hero-buttons">
+        <a class="image-button" href="{% url 'menu:menu_full' %}">
+          Browse Menu
+        </a>
+        <button onclick="callWaiter()" class="call-waiter-button" type="button">
+          Call Waiter
+        </button>
+      </div>
     </div>
+
     <div class="divider"></div>
+
     <h1>About Oaxaca</h1>
     <p class="intro-text">
       For over 15 years, Oaxaca has been serving delicious and authentic mexican street food 
@@ -33,17 +48,73 @@
       way to experience south american cuisine. Since being founded in 2007, we've opened over 
       25 restaurants across the UK, helping to bring incredible taste closer to your door.
     </p>
+
     <h1>Our Menu</h1>
     <p class="intro-text">
       Our selection of food is made to impress, from tacos to quesadillas, you'll be sure to 
       find something you'll love. Enjoy our list of cocktails and non-alcohlic beverages to 
       complement your meal.
     </p>
+
     <p class="intro-text">
       <br>
       Worried about allergies or other dietary restrictions? We're committed to making sure 
       everyone can enjoy Oaxaca. You can filter our menu by allergen, and remove any options 
       that aren't vegan or vegetarian.
     </p>
+
+    <script>
+      function callWaiter() {
+          const tableNumber = prompt("Enter your table number:");
+
+          if (!tableNumber) return;
+
+          fetch("/alerts/call-waiter/", {
+              method: "POST",
+              headers: {
+                  "Content-Type": "application/json",
+                  "X-CSRFToken": getCookie("csrftoken")
+              },
+              body: JSON.stringify({
+                  table_number: tableNumber
+              })
+          })
+          .then(response => response.json())
+          .then(data => {
+
+              if (data.success) {
+                  const messageDiv = document.getElementById("confirmationMessage");
+                  messageDiv.style.display = "block";
+
+                  setTimeout(() => {
+                      messageDiv.style.display = "none";
+                  }, 3000);
+              }
+
+          })
+          .catch(error => {
+              console.error("Error:", error);
+          });
+      }
+
+      function getCookie(name) {
+          let cookieValue = null;
+          if (document.cookie && document.cookie !== "") {
+              const cookies = document.cookie.split(";");
+              for (let i = 0; i < cookies.length; i++) {
+                  const cookie = cookies[i].trim();
+                  if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                      cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                      break;
+                  }
+              }
+          }
+          return cookieValue;
+      }
+    </script>
+
   </body>
 </html>
+
+
+

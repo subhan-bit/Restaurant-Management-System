@@ -1,0 +1,93 @@
+#header {
+    --header-bg: rgb(26, 177, 236);
+    --header-link-color: #ffffff;
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    background-color: rgb(26, 177, 236);
+    color: white;
+    border-bottom: 5px solid darkslategrey;
+}
+
+#header a:link,
+#header a:visited,
+#header a {
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    text-decoration: none;
+}
+
+#header a:hover,
+#header a:focus {
+    color: darkslategrey;
+}
+
+#site-name a {
+    font-weight: bold;
+}
+
+div.breadcrumbs {
+    background: darkslategrey;
+    color: white;
+}
+
+div.breadcrumbs a {
+    color: white;
+}
+
+div.breadcrumbs a:hover,
+div.breadcrumbs a:focus {
+    color: rgb(20, 145, 194);
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+    background: rgb(20, 145, 194);
+}
+
+a:link,
+a:visited {
+    color: rgb(20, 145, 194);
+}
+
+a:hover,
+a:focus {
+    color: darkslategrey;
+}
+
+#header .theme-toggle,
+#header button.theme-toggle,
+#header .theme-toggle-button {
+    background-color: rgba(255, 255, 255, 0.18);
+    border: none;
+    outline: none;
+    box-shadow: none;
+    border-radius: 4px;
+    color: white;
+}
+
+#header .theme-toggle:hover,
+#header .theme-toggle:focus,
+#header button.theme-toggle:hover,
+#header button.theme-toggle:focus,
+#header .theme-toggle-button:hover,
+#header .theme-toggle-button:focus {
+    background-color: rgba(47, 79, 79, 0.45);
+    border: none;
+    outline: none;
+    box-shadow: none;
+    color: white;
+}
+
+#header .theme-toggle svg.theme-icon-when-auto,
+#header .theme-toggle svg.theme-icon-when-dark,
+#header .theme-toggle svg.theme-icon-when-light {
+    fill: var(--header-link-color);
+    color: var(--header-bg);
+}
+
+html[data-theme="auto"] #header .theme-toggle svg.theme-icon-when-auto,
+html[data-theme="dark"] #header .theme-toggle svg.theme-icon-when-dark,
+html[data-theme="light"] #header .theme-toggle svg.theme-icon-when-light {
+    display: block;
+}
