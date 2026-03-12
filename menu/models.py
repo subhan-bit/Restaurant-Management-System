@@ -23,8 +23,8 @@ class MenuItem(models.Model):
         super().clean()
         if self.price is None or self.cost is None:
             return 
-        if self.price < Decimal("1.6") * self.cost:
-            raise ValidationError({"price": "price must be at least 1.6X cost"})
+        if self.price < Decimal("2.5") * self.cost:
+            raise ValidationError({"price": "price must yield at least a 60% profit margin"})
 
     def __str__(self) -> str:
         return self.name
