@@ -1,0 +1,48 @@
+.top-bar {
+    background-color: rgb(26, 177, 236);
+    color: white;
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    right: 0px;
+    height: 60px;
+    border-bottom-style: solid;
+    border-bottom-color: darkslategrey;
+    border-bottom-width: 5px;
+    z-index: 100;
+}
+
+a {
+    font-family: Arial, Helvetica, sans-serif;
+    text-decoration: none;
+    color: white;
+}
+
+.left-section {
+    padding-left: 20px;
+}
+
+.right-section {
+    padding-top: 7px;
+    padding-right: 20px;
+}
+
+.bar-contents {
+    display: flex;
+    flex-direction: row;
+    height: 60px;
+    max-width: 1200px;
+    margin: auto;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bar-oaxaca-button {
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.bar-button {
+    margin-left: 40px;
+    font-weight: bold;
+}

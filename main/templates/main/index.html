@@ -4,6 +4,7 @@
     <title>Oaxaca</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'main/homestyles.css' %}" />
+    <link rel="stylesheet" href="{% static 'shared/navbar.css' %}" />
   </head>
 
   <body>
@@ -62,58 +63,89 @@
       that aren't vegan or vegetarian.
     </p>
 
+    <!-- Waiter Modal -->
+    <div id="waiterModalOverlay" class="modal-overlay" onclick="closeWaiterModal(event)">
+      <div class="modal-box">
+        <div class="modal-header">
+          <span class="modal-icon">🍽️</span>
+          <h2 class="modal-title">Call a Waiter</h2>
+          <p class="modal-subtitle">Enter your table number and we'll send someone right over.</p>
+        </div>
+        <input 
+          id="tableNumberInput" 
+          class="modal-input" 
+          type="number" 
+          placeholder="Table number" 
+          min="1"
+        />
+        <div class="modal-buttons">
+          <button class="modal-cancel-btn" onclick="closeWaiterModal()">Cancel</button>
+          <button class="modal-confirm-btn" onclick="submitWaiterCall()">Call Waiter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thank You Toast -->
+    <div id="thankYouToast" class="toast-message">
+      ✅ Thank you! A waiter is on their way.
+    </div>
+
     <script>
       function callWaiter() {
-          const tableNumber = prompt("Enter your table number:");
+        document.getElementById("waiterModalOverlay").classList.add("active");
+        document.getElementById("tableNumberInput").value = "";
+        setTimeout(() => document.getElementById("tableNumberInput").focus(), 100);
+      }
 
-          if (!tableNumber) return;
+      function closeWaiterModal(event) {
+        if (!event || event.target === document.getElementById("waiterModalOverlay")) {
+          document.getElementById("waiterModalOverlay").classList.remove("active");
+        }
+      }
 
-          fetch("/alerts/call-waiter/", {
-              method: "POST",
-              headers: {
-                  "Content-Type": "application/json",
-                  "X-CSRFToken": getCookie("csrftoken")
-              },
-              body: JSON.stringify({
-                  table_number: tableNumber
-              })
-          })
-          .then(response => response.json())
-          .then(data => {
+      function submitWaiterCall() {
+        const tableNumber = document.getElementById("tableNumberInput").value.trim();
+        if (!tableNumber) {
+          document.getElementById("tableNumberInput").style.borderColor = "#e74c3c";
+          return;
+        }
+        document.getElementById("tableNumberInput").style.borderColor = "";
+        document.getElementById("waiterModalOverlay").classList.remove("active");
 
-              if (data.success) {
-                  const messageDiv = document.getElementById("confirmationMessage");
-                  messageDiv.style.display = "block";
-
-                  setTimeout(() => {
-                      messageDiv.style.display = "none";
-                  }, 3000);
-              }
-
-          })
-          .catch(error => {
-              console.error("Error:", error);
-          });
+        fetch("/alerts/call-waiter/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken")
+          },
+          body: JSON.stringify({ table_number: tableNumber })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            const toast = document.getElementById("thankYouToast");
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 3000);
+          }
+        })
+        .catch(error => console.error("Error:", error));
       }
 
       function getCookie(name) {
-          let cookieValue = null;
-          if (document.cookie && document.cookie !== "") {
-              const cookies = document.cookie.split(";");
-              for (let i = 0; i < cookies.length; i++) {
-                  const cookie = cookies[i].trim();
-                  if (cookie.substring(0, name.length + 1) === (name + "=")) {
-                      cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                      break;
-                  }
-              }
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+          const cookies = document.cookie.split(";");
+          for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + "=")) {
+              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+              break;
+            }
           }
-          return cookieValue;
+        }
+        return cookieValue;
       }
     </script>
 
   </body>
 </html>
-
-
-

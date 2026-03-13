@@ -4,40 +4,56 @@
     <title>Menu</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'menu/menustyles.css' %}" />
+    <link rel="stylesheet" href="{% static 'shared/navbar.css' %}" />
   </head>
 
   <body>
     <div class="top-bar">
-      <h1>Menu</h1>
+      <div class="bar-contents">
+        <div class="left-section">
+          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
+        </div>
+        <div class="right-section">
+          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
+          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
+          <a class="bar-button" href="/admin/">ADMIN</a>
+        </div>
+      </div>
     </div>
-
-    <form method="get" style="margin: 12px 0; display: flex; gap: 10px; flex-wrap: wrap;">
-      <input type="text" name="q" placeholder="Search name..."
+    <div class="filters-box">
+      <form class="filters-container" method="get">
+        <div class="filter-div">
+          <input class="filter-input" type="text" name="q" placeholder="Search name..."
              value="{{ filters.q|default_if_none:'' }}" />
 
-      <input type="text" name="allergen" placeholder="Allergen (e.g. gluten)"
+          <input type="text" name="allergen" placeholder="Allergen (e.g. gluten)"
              value="{{ filters.allergen|default_if_none:'' }}" />
+        </div>
 
-      <input type="number" name="max_calories" placeholder="Max calories"
+        <div class="filter-div">
+          <input class="filter-input" type="number" name="max_calories" placeholder="Max calories"
              value="{{ filters.max_calories|default_if_none:'' }}" min="0" />
 
-      <input type="text" name="max_price" placeholder="Max price (e.g. 9.99)"
+          <input type="text" name="max_price" placeholder="Max price (e.g. 9.99)"
              value="{{ filters.max_price|default_if_none:'' }}" />
+        </div>
 
-      <label style="display:flex; gap:6px; align-items:center;">
-        <input type="checkbox" name="vegan" value="1" {% if filters.vegan == "1" %}checked{% endif %}/>
-        Vegan
-      </label>
+        <div class="filter-div">
+          <label class="filters-checkbox">
+            <input type="checkbox" name="vegan" value="1" {% if filters.vegan == "1" %}checked{% endif %}/>
+            Vegan
+          </label>
 
-      <label style="display:flex; gap:6px; align-items:center;">
-        <input type="checkbox" name="vegetarian" value="1" {% if filters.vegetarian == "1" %}checked{% endif %}/>
-        Vegetarian
-      </label>
+          <label class="filters-checkbox">
+            <input type="checkbox" name="vegetarian" value="1" {% if filters.vegetarian == "1" %}checked{% endif %}/>
+            Vegetarian
+          </label>
 
-      <button type="submit">Apply</button>
-      <a href="?" style="align-self:center;">Clear</a>
-    </form>
-
+          <button class="apply-button" type="submit">Apply</button>
+          <a class="clear-button" href="?" style="align-self:center;">Clear</a>
+        </div>
+      </form>
+    </div>
     {% if items %}
       <div class="main-contents">
         <div class="menu-grid">
