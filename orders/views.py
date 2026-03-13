@@ -137,7 +137,7 @@ def order_success(request, order_id):
         'order_items': order.items.all()
     })
 
-def track_order(request, order_id):
+def track_order(request):
     """Track orders - show dropdown to select customer, then show their orders."""
         
     # Get all unique customer combinations (name + table)
