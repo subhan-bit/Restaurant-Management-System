@@ -1,2 +1,11 @@
 <h1>Unpaid Tables</h1>
-<p>Placeholder page. Logic will be added next.</p>
+
+{% if tables %}
+<ul>
+    {% for table in tables %}
+        <li>Table {{ table }}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No unpaid tables right now.</p>
+{% endif %}
