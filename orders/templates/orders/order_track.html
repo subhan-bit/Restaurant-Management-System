@@ -4,7 +4,7 @@
     <title>Track Orders</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'menu/menustyles.css' %}" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'shared/navbar.css' %}" />
     <meta http-equiv="refresh" content="5">
     <style>
         body {
@@ -15,7 +15,7 @@
         }
         .container {
             max-width: 600px;
-            margin: 0 auto;
+            margin: 100px auto;
         }
         .header h1 {
             margin: 0;
@@ -140,11 +140,20 @@
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Track Orders</h1>
+    <div class="top-bar">
+      <div class="bar-contents">
+        <div class="left-section">
+          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
         </div>
-
+        <div class="right-section">
+          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
+          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
+          <a class="bar-button" href="/admin/">ADMIN</a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="container">
         <div class="customer-select">
             <h2>Select Customer</h2>
             <form method="GET">
@@ -228,13 +237,13 @@
                 {% endfor %}
                 
                 {% if auto_refresh %}
-                <p style="text-align: center; color: #999; font-size: 12px;">
-                    Auto-refreshing every 5 seconds
-                </p>
+                    <p style="text-align: center; color: #999; font-size: 12px;">
+                        Auto-refreshing every 5 seconds
+                    </p>
                 {% else %}
-                <p style="text-align: center; color: #999; font-size: 12px;">
-                    All orders completed - tracking stopped
-                </p>
+                    <p style="text-align: center; color: #999; font-size: 12px;">
+                        All orders completed - tracking stopped
+                    </p>
                 {% endif %}
             {% else %}
                 <div class="no-results">
@@ -245,7 +254,6 @@
         {% endif %}
 
         <div style="text-align:center;">
-            <a href="{% url 'menu:menu_full' %}" class="btn btn-primary">Back to Menu</a>
             <a href="{% url 'index' %}" class="btn btn-primary">Home</a>
         </div>
     </div>
