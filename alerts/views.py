@@ -45,10 +45,19 @@ def index(request):
         "alerts": combined_alerts
     })
 
-
 def unpaid_tables(request):
-    """View for displaying unpaid tables."""
-    return render(request, "alerts/unpaid_tables.html")
+    """
+    Display tables that have orders served but not yet paid.
+    """
+
+    unpaid_orders = Order.objects.filter(status="SERVED")
+
+    tables = sorted(set(order.table_number for order in unpaid_orders))
+
+    return render(request, "alerts/unpaid_tables.html", {
+        "tables": tables
+    })
+
 
 
 @login_required(login_url="/")
