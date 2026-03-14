@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+from django.core.exceptions import ValidationError
 from orders.models import Order
 
 class Alert(models.Model):
@@ -13,17 +14,24 @@ class Alert(models.Model):
 
 
 # Create your models here.
-class Table(models.Model):
-    number = models.IntegerField(unique=True)
-
-    def __str__(self):
-        return f"Table {self.number}"
-
 class Waiter(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
 
     def __str__(self):
         return self.user.username
+
+class Table(models.Model):
+    number = models.IntegerField(unique=True)
+    current_waiter = models.ForeignKey(
+        Waiter,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_table'
+    )
+
+    def __str__(self):
+        return f"Table {self.number}"
 
 class TableAssignemnt(models.Model):
     table = models.ForeignKey(Table, on_delete=models.CASCADE)
@@ -60,3 +68,10 @@ class TableAssignemnt(models.Model):
     def __str__(self):
         return f"{self.waiter} → {self.table}"
     
+class WaiterCall(models.Model):
+    table_number = models.IntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_resolved = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Table {self.table_number} - {self.created_at}"

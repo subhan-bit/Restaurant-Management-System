@@ -9,4 +9,5 @@ urlpatterns = [
     path("login/", auth_utils.restaurant_login, name="login"),
     path("logout/", auth_utils.restaurant_logout, name="logout"),
     path("dashboard/", auth_utils.dashboard, name="dashboard"),
+    path("call-waiter/", views.call_waiter, name="call_waiter"),
 ]

@@ -20,6 +20,7 @@
           <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
           <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
           <a class="bar-button" href="/admin/">ADMIN</a>
+          <a class="bar-button" href="{% url 'alerts:logout' %}">LOGOUT</a>
         </div>
       </div>
     </div>
@@ -28,9 +29,7 @@
         <h1>Alerts for Staff</h1>
 
         <h2>Active Alerts</h2>
-
         <div class="alert-box">
-
             {% if alerts %}
                 {% for alert in alerts %}
                     <div class="single-alert">
@@ -43,35 +42,87 @@
                             <br>
                             <small>{{ alert.created_at }}</small>
                         </p>
-
                         <form method="POST">
                             {% csrf_token %}
                             <input type="hidden" name="alert_id" value="{{ alert.id }}">
-
                             {% if alert.message %}
                                 <input type="hidden" name="alert_type" value="order">
                             {% else %}
                                 <input type="hidden" name="alert_type" value="waiter">
                             {% endif %}
-
-                            <button type="submit" class="button">
-                                Served
-                            </button>
+                            <button type="submit" class="button">Served</button>
                         </form>
-
                     </div>
                 {% endfor %}
             {% else %}
                 <p>No alerts to show right now.</p>
             {% endif %}
-
         </div>
 
         <br>
 
+        {% if waiter %}
+        <h2>My Tables</h2>
+        <div class="alert-box">
+            {% if my_tables %}
+                {% for table in my_tables %}
+                    <div class="single-alert">
+                        <p>Table {{ table.number }}</p>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="release">
+                            <input type="hidden" name="table_id" value="{{ table.id }}">
+                            <button type="submit" class="button">Release</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>You have no tables assigned.</p>
+            {% endif %}
+        </div>
+
+        <br>
+
+        <h2>Available Tables</h2>
+        <div class="alert-box">
+            {% if free_tables %}
+                {% for table in free_tables %}
+                    <div class="single-alert">
+                        <p>Table {{ table.number }}</p>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="claim">
+                            <input type="hidden" name="table_id" value="{{ table.id }}">
+                            <button type="submit" class="button">Claim</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No free tables available.</p>
+            {% endif %}
+        </div>
+
+        <br>
+
+        <h2>All Table Assignments</h2>
+        <div class="alert-box">
+            {% if assigned_tables %}
+                {% for table in assigned_tables %}
+                    <div class="single-alert">
+                        <p>Table {{ table.number }} → {{ table.current_waiter.user.username }}</p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No tables currently assigned.</p>
+            {% endif %}
+        </div>
+        {% else %}
+            <p>You are not registered as a waiter.</p>
+        {% endif %}
+
+        <br>
         <a href="/" class="button">Home</a>
         <a href="/menu/full/" class="button">Back to Menu</a>
-
     </div>
 
 </body>
