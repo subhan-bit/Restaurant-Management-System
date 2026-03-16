@@ -20,7 +20,6 @@ def index(request):
                 order.status = "SERVED"
                 order.save()
 
-                alert.resolved = True
                 alert.save()
 
         elif alert_type == "waiter":
@@ -32,7 +31,7 @@ def index(request):
 
         return redirect("alerts:index")
 
-    order_alerts = Alert.objects.filter(resolved=False)
+    order_alerts = Alert.objects.all()
     waiter_alerts = WaiterCall.objects.filter(is_resolved=False)
 
     combined_alerts = sorted(
@@ -52,7 +51,7 @@ def unpaid_tables(request):
 
     unpaid_orders = Order.objects.filter(status="SERVED")
 
-    tables = sorted(set(order.table_number for order in unpaid_orders))
+    tables = sorted(set(order.table for order in unpaid_orders))
 
     return render(request, "alerts/unpaid_tables.html", {
         "tables": tables
@@ -63,7 +62,6 @@ def unpaid_tables(request):
 @login_required(login_url="/")
 def resolve_alert(request, alert_id):
     alert = get_object_or_404(Alert, id=alert_id)
-    alert.resolved = True
     alert.save()
 
     return redirect("alerts:index")
