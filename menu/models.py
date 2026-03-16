@@ -1,9 +1,13 @@
+from decimal import Decimal
+from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
 from django.db import models
 
 class MenuItem(models.Model):
     name = models.CharField(max_length=200)
     description = models.TextField(blank=True)
-    price = models.DecimalField(max_digits=6, decimal_places=2)
+    price = models.DecimalField(max_digits=6, decimal_places=2, default=(Decimal("0.00")), validators=[MinValueValidator(Decimal("0.00"))])
+    cost = models.DecimalField(max_digits=6, decimal_places=2, default=(Decimal("0.00")), validators=[MinValueValidator(Decimal("0.00"))])
     calories = models.PositiveIntegerField()
     available = models.BooleanField(default=True)
     
@@ -14,6 +18,13 @@ class MenuItem(models.Model):
 
     # Image field for menu item
     image = models.ImageField(upload_to='menu_images/', blank=True, null=True)
+
+    def clean(self):
+        super().clean()
+        if self.price is None or self.cost is None:
+            return 
+        if self.price < Decimal("2.5") * self.cost:
+            raise ValidationError({"price": "price must yield at least a 60% profit margin"})
 
     def __str__(self) -> str:
         return self.name
