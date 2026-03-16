@@ -33,7 +33,7 @@ class Table(models.Model):
     def __str__(self):
         return f"Table {self.number}"
 
-class TableAssignemnt(models.Model):
+class TableAssignment(models.Model):
     table = models.ForeignKey(Table, on_delete=models.CASCADE)
     waiter = models.ForeignKey(Waiter, on_delete=models.CASCADE)
 
@@ -42,7 +42,7 @@ class TableAssignemnt(models.Model):
 
     def clean(self):
         if self.ended_at is None:
-            active = TableAssignemnt.objects.filter(
+            active = TableAssignment.objects.filter(
                 table=self.table,
                 ended_at__isnull=True
             ).exclude(pk=self.pk)
