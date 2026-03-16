@@ -41,6 +41,8 @@ class Order(models.Model):
     table = models.CharField(max_length=50)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='REQUESTED')
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    paid = models.BooleanField(default=False)
 
     #Fields for time tracking
     preparing_at = models.DateTimeField(null=True, blank=True)
@@ -97,10 +99,11 @@ class Order(models.Model):
 
     def is_delayed(self):
         # Check if the order is delayed (>30 minutes)
-        if self.status in ['SERVED', 'CANCELLED']:
+        if self.paid or self.status in ['SERVED', 'CANCELLED']:
             return False
         elapsed_time = timezone.now() - self.created_at
         return elapsed_time > timedelta(minutes=30)
+    
 
 
 class OrderItem(models.Model):
