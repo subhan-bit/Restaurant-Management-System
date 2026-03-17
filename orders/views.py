@@ -122,7 +122,6 @@ def checkout(request):
         'basket_total': basket.get_total(),
     })
 
-
 def order_success(request, order_id):
     """Display order confirmation page."""
     try:
@@ -138,11 +137,40 @@ def order_success(request, order_id):
         'order_items': order.items.all()
     })
 
-def track_order(request, order_id):
-    """Track order status with visual progress indicator."""
-    order = get_object_or_404(Order, id=order_id)
+def track_order(request):
+    """Track orders - show dropdown to select customer, then show their orders."""
+        
+    # Get all unique customer combinations (name + table)
+    customers = Order.objects.values('name', 'table').distinct().order_by('name', 'table')
+    
+    # Get selected customer from query params
+    selected_name = request.GET.get('name', '')
+    selected_table = request.GET.get('table', '')
+    
+    # Initialize variables
+    customer_orders = []
+    searched = False
+    
+    # If customer is selected, get their orders
+    if selected_name and selected_table:
+        searched = True
+        customer_orders = Order.objects.filter(
+            name=selected_name,
+            table=selected_table
+        ).order_by('created_at').prefetch_related('items__menu_item')
+    
+    # Check if order is completed (for auto-refresh)
+    auto_refresh = False
+    if customer_orders:
+        # Auto-refresh if ANY order is not completed
+        auto_refresh = any(order.status not in ['SERVED', 'CANCELLED'] for order in customer_orders)
     
     return render(request, 'orders/order_track.html', {
-        'order': order,
-        'order_items': order.items.all(),
+        'customers': customers,
+        'selected_name': selected_name,
+        'selected_table': selected_table,
+        'customer_orders': customer_orders,
+        'searched': searched,
+        'auto_refresh': auto_refresh,
     })
+    

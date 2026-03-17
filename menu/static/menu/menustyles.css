@@ -97,6 +97,40 @@
     text-decoration: none;
 }
 
+.apply-button {
+    background-color: rgb(26, 177, 236);
+    border-style: none;
+    border-radius: 5px;
+    font-size: 14px;
+    padding: 8px 16px;
+    font-weight: bold;
+    color: white;
+    transition: background-color 0.3s;
+    margin-right: 16px;
+}
+
+.apply-button:hover {
+    background-color: #007bff;
+    cursor: pointer;
+}
+
+.clear-button {
+    align-self: center;
+    background-color: rgb(26, 177, 236);
+    border-style: none;
+    border-radius: 5px;
+    font-size: 14px;
+    padding: 8px 16px;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+
+.clear-button:hover {
+    background-color: #007bff;
+}
+
 .item-description {
     overflow-wrap: break-word;
 }
@@ -116,8 +150,40 @@
     font-weight: bold;
 }
 
+.filters-box {
+    max-width: 1190px;
+    margin: auto;
+    margin-bottom: 20px;
+}
+
+.filters-checkbox {
+    margin-right: 16px;
+}
+
+.filter-div {
+    margin-left: auto;
+    margin-right: auto;
+    margin: auto;
+}
+
+.filter-input {
+    margin-right: 18px;
+}
+
+.filters-container {
+    display: grid;
+    column-gap: 10px;
+    row-gap: 30px;
+    margin: auto;
+    justify-content: center;
+    align-items: center;
+    max-width: 1200px;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 390px));
+}
+
 body {
-    padding-top: 120px;
+    padding-top: 80px;
     padding-bottom: 300px;
     min-height: 800px;
 }
@@ -136,9 +202,9 @@ h1 {
 .basket-sidebar {
     position: fixed;
     right: 0;
-    top: 80px;
+    top: 65px;
     width: 350px;
-    height: calc(100vh - 80px);
+    height: calc(100vh - 65px);
     background: #ffffff;
     border-left: 2px solid #e0e0e0;
     padding: 20px;
@@ -152,7 +218,7 @@ h1 {
     margin-top: 0;
     font-size: 1.5rem;
     color: #333;
-    border-bottom: 2px solid #007bff;
+    border-bottom: 2px solid rgb(26, 177, 236);
     padding-bottom: 10px;
     margin-bottom: 20px;
 }
@@ -184,7 +250,7 @@ h1 {
 }
 
 .item-quantity {
-    background: #007bff;
+    background-color: rgb(26, 177, 236);
     color: white;
     padding: 3px 10px;
     border-radius: 12px;
@@ -310,21 +376,12 @@ h1 {
 
 /* Main content adjustment */
 body {
-    margin-right: 370px;
+    margin-right: 358px;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 /* Responsive Design */
-@media (max-width: 1024px) {
-    body {
-        margin-right: 0;
-    }
-    
-    .basket-sidebar {
-        width: 300px;
-    }
-}
-
-@media (max-width: 768px) {
+@media (max-width: 812px) {
     .basket-sidebar {
         width: 100%;
         height: auto;
@@ -333,6 +390,9 @@ body {
         border-top: 2px solid #e0e0e0;
         margin-top: 20px;
         position: static;
+    }
+    body {
+        margin-right: 0;
     }
 }
 
@@ -376,7 +436,7 @@ body {
 
 .add-basket-button {
     padding: 8px 16px;
-    background: #007bff;
+    background-color: rgb(26, 177, 236);
     color: white;
     border: none;
     border-radius: 4px;
@@ -384,10 +444,11 @@ body {
     font-weight: 600;
     transition: background 0.3s;
     font-size: 0.9rem;
+    width: 100%;
 }
 
 .add-basket-button:hover {
-    background: #0056b3;
+    background-color: #007bff;
 }
 
 .order-button {
