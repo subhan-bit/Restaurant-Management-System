@@ -13,7 +13,8 @@ class OrderModelTest(TestCase):
         """Test creating an order with all required fields"""
         order = Order.objects.create(
             name="John Doe",
-            table="5"
+            table="5",
+            service_type="TABLE"
         )
         self.assertEqual(order.name, "John Doe")
         self.assertEqual(order.table, "5")
@@ -24,7 +25,8 @@ class OrderModelTest(TestCase):
         """Test that new orders have default status of REQUESTED"""
         order = Order.objects.create(
             name="Jane Smith",
-            table="3"
+            table="3",
+            service_type="TABLE"
         )
         self.assertEqual(order.status, "REQUESTED")
     
@@ -32,7 +34,8 @@ class OrderModelTest(TestCase):
         """Test the string representation of an order"""
         order = Order.objects.create(
             name="Test User",
-            table="10"
+            table="10",
+            service_type="TABLE"
         )
         expected = f"Order {order.id} - Test User (Table 10)"
         self.assertEqual(str(order), expected)
@@ -41,7 +44,8 @@ class OrderModelTest(TestCase):
         """Test that order status can be changed to valid choices"""
         order = Order.objects.create(
             name="Test User",
-            table="2"
+            table="2",
+            service_type="TABLE"
         )
         for status_code, _ in Order.STATUS_CHOICES:
             order.status = status_code
@@ -178,6 +182,7 @@ class CheckoutViewTest(TestCase):
         data = {
             'name': 'John Doe',
             'table': '5',
+            'service_type': 'TABLE',
             'cardholder_name': 'John Doe',
             'card_number': '4242 4242 4242 4242',
             'expiry_date': '12/30',

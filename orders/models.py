@@ -64,7 +64,8 @@ class Order(models.Model):
     served_at = models.DateTimeField(null=True, blank=True)
     
     def __str__(self):
-        return f"Order {self.id} - {self.name}"
+        table_part = f" (Table {self.table})" if self.table else ""
+        return f"Order {self.id} - {self.name}{table_part}"
 
     def save(self, *args, **kwargs):
         if self.service_type == 'PICKUP':
