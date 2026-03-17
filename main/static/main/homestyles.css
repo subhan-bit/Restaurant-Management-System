@@ -1,14 +1,45 @@
+/* GLOBAL IMPROVEMENTS */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Track Order Button in Top Bar */
+.track-order-btn {
+    background: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    margin-left: 40px;
+    transition: 0.2s ease;
+}
+
+.track-order-btn:hover {
+    background: #218838;
+    transform: translateY(-2px);
+}
+
+/* NAVBAR */
+
 .top-bar {
-    background-color: rgb(26, 177, 236);
+    background: linear-gradient(90deg, rgb(26,177,236), rgb(21,136,182));
     color: white;
     position: fixed;
-    top: 0px;
-    left: 0px;
-    right: 0px;
-    height: 60px;
-    border-bottom-style: solid;
-    border-bottom-color: darkslategrey;
-    border-bottom-width: 5px;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     z-index: 100;
 }
 
@@ -24,7 +55,7 @@
 .bar-contents {
     display: flex;
     flex-direction: row;
-    height: 60px;
+    height: 70px;
     max-width: 1200px;
     margin: auto;
     align-items: center;
@@ -32,21 +63,28 @@
 }
 
 .bar-oaxaca-button {
-    font-size: 40px;
+    font-size: 34px;
     font-weight: bold;
+    letter-spacing: 1px;
 }
 
 .bar-button {
-    margin-left: 40px;
-    font-weight: bold;
+    margin-left: 30px;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.bar-button:hover {
+    color: #ffe082;
 }
 
 a {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Poppins", Arial, Helvetica, sans-serif;
     text-decoration: none;
     color: white;
 }
 
+/* HERO SECTION */
 .background-image-wrapper {
     height: 600px;
     background-color: grey;
@@ -62,46 +100,50 @@ a {
 }
 
 body {
-    padding-top: 60px;
+    padding-top: 70px;
     padding-bottom: 200px;
     margin: 0;
     min-height: 1000px;
+    font-family: "Poppins", Arial, Helvetica, sans-serif;
+    background-color: #f7f9fc;
 }
 
 div {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Poppins", Arial, Helvetica, sans-serif;
 }
 
 .image-text {
     position: absolute;
-    text-shadow: black 0px 0px 10px;
+    text-shadow: black 0px 0px 20px;
     color: white;
     margin-top: 0px;
     font-size: 70px;
     text-align: center;
     top: 30%;
     width: 100%;
+    font-weight: 600;
 }
 
+/* HERO BUTTONS */
+
 .image-button {
-    font-size: 20px;
-    font-weight: bold;
-    padding: 20px;
-    padding-left: 40px;
-    padding-right: 40px;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 16px 36px;
     color: white;
     background-color: rgb(26, 177, 236);
     text-align: center;
-    border-radius: 3px;
+    border-radius: 30px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    transition: 0.25s;
 }
 
 .image-button:hover {
-    background-color: rgb(21, 136, 182);
+    transform: translateY(-3px);
+    background-color: rgb(21,136,182);
 }
 
-.bar-button:hover {
-    color: darkslategrey;
-}
+/* CONTENT */
 
 .divider {
     height: 5px;
@@ -109,42 +151,45 @@ div {
 }
 
 .intro-text {
-    font-family: Arial, Helvetica, sans-serif;
-    max-width: 1200px;
+    max-width: 1100px;
     margin: auto;
-    font-size: 20px;
-    line-height: 2;
+    font-size: 18px;
+    line-height: 1.8;
     color: darkslategrey;
     padding-left: 20px;
     padding-right: 20px;
 }
 
 h1 {
-    font-family: Arial, Helvetica, sans-serif;
-    max-width: 1220px;
+    max-width: 1100px;
     margin: auto;
-    padding-top: 30px;
-    padding-bottom: 30px;
+    padding-top: 40px;
+    padding-bottom: 20px;
     padding-left: 20px;
     color: rgb(26, 177, 236);
+    font-weight: 600;
 }
 
+/* CALL WAITER BUTTON */
+
 .call-waiter-button {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 20px;
-    font-weight: bold;
-    padding: 20px 40px;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 16px 36px;
     color: white;
     background-color: rgb(26, 177, 236);
     border: none;
-    border-radius: 3px;
+    border-radius: 30px;
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    transition: 0.25s;
 }
 
 .call-waiter-button:hover {
-    background-color: rgb(21, 136, 182);
+    transform: translateY(-3px);
+    background-color: rgb(21,136,182);
 }
 
 .confirmation-message {
@@ -167,12 +212,13 @@ h1 {
     align-items: center;
 }
 
-/* === Waiter Modal === */
+/* === MODAL === */
+
 .modal-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0,0,0,0.6);
     backdrop-filter: blur(4px);
     z-index: 999;
     align-items: center;
@@ -181,26 +227,22 @@ h1 {
 
 .modal-overlay.active {
     display: flex;
-    position: fixed;
-    inset: 0;
-    align-items: center;
-    justify-content: center;
 }
 
 .modal-box {
     background: white;
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 40px 36px;
     width: 100%;
-    max-width: 400px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
     text-align: center;
     animation: modalIn 0.25s ease;
 }
 
 @keyframes modalIn {
     from { transform: scale(0.92); opacity: 0; }
-    to   { transform: scale(1);    opacity: 1; }
+    to { transform: scale(1); opacity: 1; }
 }
 
 .modal-icon {
@@ -210,14 +252,12 @@ h1 {
 }
 
 .modal-title {
-    font-family: Arial, Helvetica, sans-serif;
-    color: rgb(26, 177, 236);
+    color: rgb(26,177,236);
     font-size: 26px;
     margin: 0 0 8px;
 }
 
 .modal-subtitle {
-    font-family: Arial, Helvetica, sans-serif;
     color: darkslategrey;
     font-size: 15px;
     margin: 0 0 24px;
@@ -231,15 +271,13 @@ h1 {
     border: 2px solid #ddd;
     border-radius: 8px;
     outline: none;
-    box-sizing: border-box;
     text-align: center;
-    font-family: Arial, Helvetica, sans-serif;
     color: darkslategrey;
     transition: border-color 0.2s;
 }
 
 .modal-input:focus {
-    border-color: rgb(26, 177, 236);
+    border-color: rgb(26,177,236);
 }
 
 .modal-buttons {
@@ -253,13 +291,11 @@ h1 {
     padding: 14px;
     font-size: 16px;
     font-weight: bold;
-    font-family: Arial, Helvetica, sans-serif;
     background: #f0f0f0;
     color: darkslategrey;
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 0.2s;
 }
 
 .modal-cancel-btn:hover {
@@ -271,20 +307,19 @@ h1 {
     padding: 14px;
     font-size: 16px;
     font-weight: bold;
-    font-family: Arial, Helvetica, sans-serif;
-    background: rgb(26, 177, 236);
+    background: rgb(26,177,236);
     color: white;
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 0.2s;
 }
 
 .modal-confirm-btn:hover {
-    background: rgb(21, 136, 182);
+    background: rgb(21,136,182);
 }
 
-/* === Thank You Toast === */
+/* TOAST MESSAGE */
+
 .toast-message {
     position: fixed;
     bottom: 40px;
@@ -294,7 +329,6 @@ h1 {
     color: white;
     padding: 16px 32px;
     border-radius: 50px;
-    font-family: Arial, Helvetica, sans-serif;
     font-size: 16px;
     font-weight: bold;
     opacity: 0;
