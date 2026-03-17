@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manager Dashboard</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}"/>
+    <link rel="stylesheet" href="{% static 'shared/navbar.css' %}"/>
+</head>
+
+<body>
+    <div class="top-bar">
+      <div class="bar-contents">
+        <div class="left-section">
+          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
+        </div>
+        <div class="right-section">
+          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
+          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
+          <a class="bar-button" href="/admin/">ADMIN</a>
+          <a class="bar-button" href="{% url 'alerts:logout' %}">LOGOUT</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert-container">
+        <h1>Manager Dashboard</h1>
+
+        <h2>Employee Overview</h2>
+        <div class="alert-box">
+            {% if waiter_data %}
+                {% for waiter in waiter_data %}
+                    <div class="single-alert">
+                        <p>
+                            <strong>{{ waiter.username }}</strong><br>
+                            Tables assigned: {{ waiter.tables_count }}
+                            {% if waiter.tables %}
+                                ({{ waiter.tables|join:", " }})
+                            {% endif %}
+                            <br>
+                            Total revenue: £{{ waiter.total_revenue }}
+                        </p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No waiters found.</p>
+            {% endif %}
+        </div>
+
+        <br>
+        <a href="/" class="button">Home</a>
+    </div>
+
+</body>
+
+</html>

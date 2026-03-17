@@ -12,4 +12,5 @@ urlpatterns = [
     path("unpaid-tables/<int:order_id>/mark-paid/", views.mark_order_paid, name="mark_order_paid"),
     path("resolve/<int:alert_id>/", views.resolve_alert, name="resolve_alert"),
     path("call-waiter/", views.call_waiter, name="call_waiter"),
+    path("manager/", auth_utils.manager_dashboard, name="manager"),
 ]

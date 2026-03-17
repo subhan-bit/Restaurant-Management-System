@@ -2,7 +2,9 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-
+from django.contrib.admin.views.decorators import staff_member_required
+from .models import Waiter, Table
+from orders.models import Order
 
 def restaurant_login(request):
     if request.method == "POST":
@@ -25,6 +27,26 @@ def restaurant_logout(request):
     return redirect("alerts:login")
 
 
-@login_required
-def dashboard(request):
-    return render(request, "alerts/inhdex.html")
+@staff_member_required
+def manager_dashboard(request):
+    waiters = Waiter.objects.all()
+    waiter_data = []
+
+    for waiter in waiters:
+        tables = Table.objects.filter(current_waiter=waiter)
+        table_numbers = [str(t.number) for t in tables]
+        orders = Order.objects.filter(table__in=table_numbers)
+        total_revenue = sum(
+            sum(item.price * item.quantity for item in order.items.all())
+            for order in orders
+        )
+        waiter_data.append({
+            "username": waiter.user.username,
+            "tables_count": tables.count(),
+            "tables": table_numbers,
+            "total_revenue": round(total_revenue, 2),
+        })
+
+    return render(request, "alerts/manager.html", {
+        "waiter_data": waiter_data
+    })
