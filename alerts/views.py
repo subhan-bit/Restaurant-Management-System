@@ -41,22 +41,6 @@ def index(request):
                 alert = WaiterCall.objects.get(id=alert_id)
                 alert.is_resolved = True
                 alert.save()
-        if alert_type == "order":
-            alert = get_object_or_404(Alert, id=alert_id)
-
-            if request.user.is_authenticated:
-                order = alert.order_item
-                order.status = "SERVED"
-                order.save()
-
-                alert.save()
-
-        elif alert_type == "waiter":
-            waiter_call = get_object_or_404(WaiterCall, id=alert_id)
-
-            if request.user.is_authenticated:
-                waiter_call.is_resolved = True
-                waiter_call.save()
 
         return redirect("alerts:index")
 
