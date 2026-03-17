@@ -1,9 +1,9 @@
 import json
 from django.http import JsonResponse
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
-
 from alerts.models import Alert, Table, Waiter, WaiterCall
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from orders.models import Order
 
 
 @login_required
@@ -12,10 +12,8 @@ def index(request):
         waiter = Waiter.objects.get(user=request.user)
     except Waiter.DoesNotExist:
         waiter = None
-
     if request.method == "POST":
         action = request.POST.get("action")
-
         if action == "claim":
             table_id = request.POST.get("table_id")
             table = Table.objects.get(id=table_id)
@@ -43,8 +41,24 @@ def index(request):
                 alert = WaiterCall.objects.get(id=alert_id)
                 alert.is_resolved = True
                 alert.save()
+        if alert_type == "order":
+            alert = get_object_or_404(Alert, id=alert_id)
 
-        return redirect("/alerts/")
+            if request.user.is_authenticated:
+                order = alert.order_item
+                order.status = "SERVED"
+                order.save()
+
+                alert.save()
+
+        elif alert_type == "waiter":
+            waiter_call = get_object_or_404(WaiterCall, id=alert_id)
+
+            if request.user.is_authenticated:
+                waiter_call.is_resolved = True
+                waiter_call.save()
+
+        return redirect("alerts:index")
 
     order_alerts = Alert.objects.all()
     waiter_alerts = WaiterCall.objects.filter(is_resolved=False)
@@ -64,6 +78,28 @@ def index(request):
         "my_tables": my_tables,
         "waiter": waiter,
     })
+
+def unpaid_tables(request):
+    """
+    Display tables that have orders served but not yet paid.
+    """
+
+    unpaid_orders = Order.objects.filter(status="SERVED")
+
+    tables = sorted(set(order.table for order in unpaid_orders))
+
+    return render(request, "alerts/unpaid_tables.html", {
+        "tables": tables
+    })
+
+
+
+@login_required(login_url="/")
+def resolve_alert(request, alert_id):
+    alert = get_object_or_404(Alert, id=alert_id)
+    alert.save()
+
+    return redirect("alerts:index")
 
 def call_waiter(request):
     if request.method == "POST":
