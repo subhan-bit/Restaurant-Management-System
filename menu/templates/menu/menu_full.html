@@ -17,6 +17,7 @@
           <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
           <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
           <a class="bar-button" href="{% url 'orders:track_order'%}">TRACK ORDER</a>
+          <a class="bar-button" href="{% url 'chatbot' %}">CHAT WITH US</a>
           <a class="bar-button" href="/admin/">ADMIN</a>
         </div>
       </div>
@@ -52,6 +53,7 @@
 
           <button class="apply-button" type="submit">Apply</button>
           <a class="clear-button" href="?" style="align-self:center;">Clear</a>
+          <a href="{% url 'chatbot' %}" class="apply-button" style="align-self:center; display:inline-block; text-decoration:none;">Need help</a>
         </div>
       </form>
     </div>

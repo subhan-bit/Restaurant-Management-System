@@ -2,20 +2,34 @@
 <html>
 <head>
     <title>Help and support</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'chatbot/chatbot.css' %}">
 </head>
 <body>
 
-<h2>Help chatbot</h2>
+<div class="page-wrapper">
+    <div class="chat-container">
+        <div class="top-section">
+            <h2>Help chatbot</h2>
+            <div class="top-buttons">
+              <a href="/" class="home-button">Home</a>
+              <button type="button" onclick="history.back()" class="back-button">Previous Page</button>
+            </div>
+        </div>
 
-<div id="chat-box" style="border:1px solid #7096c8; height:250px; overflow:auto; padding:10px;"></div>
+        <div id="chat-box"></div>
 
-<input type="text" id="user-input" placeholder="Ask something...">
-<button onclick="sendMessage()">Send</button>
+        <div class="input-section">
+            <input type="text" id="user-input" placeholder="Ask something...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+</div>
 
 <script>
 const FAQ = [
   {
-    keywords: ["hours", "open", "closing"],
+    keywords: ["hours", "open", "closing","close"],
     reply: "We are open from 10:00 to 22:00 every day."
   },
   {
@@ -24,37 +38,36 @@ const FAQ = [
   },
   {
     keywords:["popular","recommend","best"],
-    reply:"The dish that most customer like is tacoos "
+    reply:"The dish that most customers like is tacos."
   },
   {
     keywords: ["allergy", "gluten", "nuts"],
     reply: "Allergen information is available for each dish."
   },
   {
-  keywords: ["vegetarian", "veggie", "meat free"],
-  reply: "Yes, we have vegetarian options on the menu."
+    keywords: ["vegetarian", "veggie", "meat free"],
+    reply: "Yes, we have vegetarian options on the menu."
   },
   {
-  keywords: ["vegan", "plant based"],
-  reply: "Yes, we have vegan options available."
+    keywords: ["vegan", "plant based"],
+    reply: "Yes, we have vegan options available."
   },
   {
-  keywords: ["drink", "drinks", "beverage", "juice"],
-  reply: "You can view available drinks on the menu page."
+    keywords: ["drink", "drinks", "beverage", "juice"],
+    reply: "You can view available drinks on the menu page."
   },
   {
     keywords: ["order", "track"],
     reply: "You can track your order in the Orders section."
   },
   {
-  keywords: ["bill", "pay", "payment", "check please"],
-  reply: "You can request the bill through the system or ask a waiter."
+    keywords: ["bill", "pay", "payment", "check please"],
+    reply: "You can request the bill through the system or ask a waiter."
   },
   {
     keywords: ["price", "cost"],
     reply: "Prices are shown next to each item on the menu."
   }
-
 ];
 
 function sendMessage() {
@@ -65,7 +78,7 @@ function sendMessage() {
 
     addMessage("You", message);
 
-    let response = "Sorry, I didn’t understand that.";
+    let response = "Sorry, I did not understand that.";
 
     for (let item of FAQ) {
         for (let word of item.keywords) {
