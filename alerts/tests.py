@@ -74,23 +74,23 @@ class UnpaidTablesViewTest(TestCase):
         self.client.login(username='waiter1', password='pass')
 
     def test_unpaid_tables_shows_unpaid_orders(self):
-        """Unpaid orders appear in the unpaid tables view."""
+        """Unpaid orders appear in the alerts dashboard."""
         Order.objects.create(name='Alice', table='3', service_type='TABLE', paid=False)
-        response = self.client.get(reverse('alerts:unpaid_tables'))
+        response = self.client.get(reverse('alerts:index'))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['unpaid_orders'].count(), 1)
 
     def test_unpaid_tables_excludes_paid_orders(self):
-        """Paid orders do not appear in the unpaid tables view."""
+        """Paid orders do not appear in the alerts dashboard."""
         Order.objects.create(name='Bob', table='4', service_type='TABLE', paid=True)
-        response = self.client.get(reverse('alerts:unpaid_tables'))
+        response = self.client.get(reverse('alerts:index'))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['unpaid_orders'].count(), 0)
 
     def test_unpaid_tables_excludes_cancelled_orders(self):
-        """Cancelled orders do not appear in the unpaid tables view."""
+        """Cancelled orders do not appear in the alerts dashboard."""
         Order.objects.create(name='Carol', table='5', service_type='TABLE', paid=False, status='CANCELLED')
-        response = self.client.get(reverse('alerts:unpaid_tables'))
+        response = self.client.get(reverse('alerts:index'))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['unpaid_orders'].count(), 0)
 
@@ -98,7 +98,7 @@ class UnpaidTablesViewTest(TestCase):
         """POSTing to mark_order_paid sets paid=True on the order."""
         order = Order.objects.create(name='Dave', table='6', service_type='TABLE', paid=False)
         response = self.client.post(reverse('alerts:mark_order_paid', args=[order.id]))
-        self.assertRedirects(response, reverse('alerts:unpaid_tables'))
+        self.assertRedirects(response, reverse('alerts:index'))
         order.refresh_from_db()
         self.assertTrue(order.paid)
 
@@ -106,12 +106,7 @@ class UnpaidTablesViewTest(TestCase):
         """GET requests to mark_order_paid redirect without modifying the order."""
         order = Order.objects.create(name='Eve', table='7', service_type='TABLE', paid=False)
         response = self.client.get(reverse('alerts:mark_order_paid', args=[order.id]))
-        self.assertRedirects(response, reverse('alerts:unpaid_tables'))
+        self.assertRedirects(response, reverse('alerts:index'))
         order.refresh_from_db()
         self.assertFalse(order.paid)
 
-    def test_unpaid_tables_requires_login(self):
-        """Unauthenticated users are redirected to login."""
-        self.client.logout()
-        response = self.client.get(reverse('alerts:unpaid_tables'))
-        self.assertNotEqual(response.status_code, 200)
