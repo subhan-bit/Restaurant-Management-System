@@ -40,7 +40,8 @@
                                 ({{ waiter.tables|join:", " }})
                             {% endif %}
                             <br>
-                            Total revenue: £{{ waiter.total_revenue }}
+                            Total revenue: £{{ waiter.total_revenue }}<br>
+                            Lifetime tables served: {{ waiter.lifetime_tables }}
                         </p>
                     </div>
                 {% endfor %}
