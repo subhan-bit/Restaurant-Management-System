@@ -244,6 +244,7 @@ body {
     border-color: #555;
     padding-left: 20px;
     margin-bottom: 20px;
+    font-size: 16px;
 }
 
 .login-box {
@@ -252,7 +253,7 @@ body {
     border-radius: 40px;
     border: 1px solid;
     padding-left: 20px;
-    margin-top: 30px;
+    margin-top: 10px;
     background-color: rgb(26, 177, 236);
     color: white;
     font-weight: bold;
@@ -262,5 +263,17 @@ body {
 
 .login-box:hover {
     background-color: #007bff;
+}
+
+.error-container {
+    height: 30px;
+}
+
+.error-message {
+    color: red;
+    font-weight: bold;
+    font-size: 14px;
+    margin: 0px;
+    text-align: center;
 }
 
