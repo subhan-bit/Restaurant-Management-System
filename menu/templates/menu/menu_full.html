@@ -23,35 +23,48 @@
     </div>
     <div class="filters-box">
       <form class="filters-container" method="get">
-        <div class="filter-div">
-          <input class="filter-input" type="text" name="q" placeholder="Search name..."
-             value="{{ filters.q|default_if_none:'' }}" />
+        <div class="filter-row">
+          <div class="filter-field">
+            <label class="filter-label" for="filter-q">Search</label>
+            <input class="filter-input" id="filter-q" type="text" name="q" placeholder="Name..."
+               value="{{ filters.q|default_if_none:'' }}" />
+          </div>
 
-          <input type="text" name="allergen" placeholder="Allergen (e.g. gluten)"
-             value="{{ filters.allergen|default_if_none:'' }}" />
-        </div>
+          <div class="filter-field">
+            <label class="filter-label" for="filter-allergen">Allergen</label>
+            <input class="filter-input" id="filter-allergen" type="text" name="allergen" placeholder="e.g. gluten"
+               value="{{ filters.allergen|default_if_none:'' }}" />
+          </div>
 
-        <div class="filter-div">
-          <input class="filter-input" type="number" name="max_calories" placeholder="Max calories"
-             value="{{ filters.max_calories|default_if_none:'' }}" min="0" />
+          <div class="filter-field">
+            <label class="filter-label" for="filter-calories">Max Calories</label>
+            <input class="filter-input" id="filter-calories" type="number" name="max_calories" placeholder="e.g. 600"
+               value="{{ filters.max_calories|default_if_none:'' }}" min="0" />
+          </div>
 
-          <input type="text" name="max_price" placeholder="Max price (e.g. 9.99)"
-             value="{{ filters.max_price|default_if_none:'' }}" />
-        </div>
+          <div class="filter-field">
+            <label class="filter-label" for="filter-price">Max Price (£)</label>
+            <input class="filter-input" id="filter-price" type="text" name="max_price" placeholder="e.g. 9.99"
+               value="{{ filters.max_price|default_if_none:'' }}" />
+          </div>
 
-        <div class="filter-div">
-          <label class="filters-checkbox">
-            <input type="checkbox" name="vegan" value="1" {% if filters.vegan == "1" %}checked{% endif %}/>
-            Vegan
-          </label>
+          <div class="filter-field filter-field--checkboxes">
+            <label class="filter-label">Dietary</label>
+            <label class="filters-checkbox">
+              <input type="checkbox" name="vegan" value="1" {% if filters.vegan == "1" %}checked{% endif %}/>
+              Vegan
+            </label>
+            <label class="filters-checkbox">
+              <input type="checkbox" name="vegetarian" value="1" {% if filters.vegetarian == "1" %}checked{% endif %}/>
+              Vegetarian
+            </label>
+          </div>
 
-          <label class="filters-checkbox">
-            <input type="checkbox" name="vegetarian" value="1" {% if filters.vegetarian == "1" %}checked{% endif %}/>
-            Vegetarian
-          </label>
-
-          <button class="apply-button" type="submit">Apply</button>
-          <a class="clear-button" href="?" style="align-self:center;">Clear</a>
+          <div class="filter-field filter-field--actions">
+            <label class="filter-label">&nbsp;</label>
+            <button class="apply-button" type="submit">Apply</button>
+            <a class="clear-button" href="?">Clear</a>
+          </div>
         </div>
       </form>
     </div>

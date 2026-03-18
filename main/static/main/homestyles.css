@@ -79,7 +79,7 @@ html {
 }
 
 a {
-    font-family: "Poppins", Arial, Helvetica, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     text-decoration: none;
     color: white;
 }
@@ -100,16 +100,16 @@ a {
 }
 
 body {
-    padding-top: 70px;
+    padding-top: 0;
     padding-bottom: 200px;
     margin: 0;
     min-height: 1000px;
-    font-family: "Poppins", Arial, Helvetica, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     background-color: #f7f9fc;
 }
 
 div {
-    font-family: "Poppins", Arial, Helvetica, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 .image-text {
