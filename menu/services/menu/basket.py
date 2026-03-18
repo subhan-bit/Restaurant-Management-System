@@ -18,10 +18,9 @@ class Basket:
         item_id = str(item_id)
         
         # 1. Create a UNIQUE KEY for this specific version of the item
-        # We sort the ingredient IDs so [1, 2] is the same as [2, 1]
         ing_list = sorted(ingredient_ids) if ingredient_ids else []
         ing_str = "_".join(map(str, ing_list))
-        unique_key = f"{item_id}_{ing_str}" # Example: "5_1" for Burger with Cheese
+        unique_key = f"{item_id}_{ing_str}"
 
         # 2. Check if THIS SPECIFIC VERSION is already in the basket
         if unique_key not in self.data["items"]:
@@ -35,7 +34,6 @@ class Basket:
         self.save()
 
     def update(self, unique_key, action):
-        # Buttons now use the unique_key string
         if unique_key in self.data["items"]:
             if action == "increase":
                 self.data["items"][unique_key]["qty"] += 1
@@ -52,13 +50,22 @@ class Basket:
             del self.data["items"][unique_key]
             self.save()
 
+    # FIX: Added clear() so the checkout view doesn't crash
+    def clear(self):
+        self.data = {"items": {}}
+        self.save()
+
     def get_items(self):
         basket_items = []
         for unique_key, item_data in self.data["items"].items():
             try:
-                menu_item = MenuItem.objects.get(id=item_data["item_id"])
+                # SAFETY CHECK: If it's old data, it won't have "item_id"
+                # This line prevents the KeyError 'item_id'
+                target_id = item_data.get("item_id", unique_key.split('_')[0])
+                
+                menu_item = MenuItem.objects.get(id=target_id)
                 ingredients = Ingredient.objects.filter(id__in=item_data.get("ingredients", []))
-            except MenuItem.DoesNotExist:
+            except (MenuItem.DoesNotExist, ValueError, KeyError):
                 continue
 
             quantity = item_data["qty"]
@@ -66,7 +73,7 @@ class Basket:
             unit_price = menu_item.price + extra_price
             
             basket_items.append({
-                "unique_key": unique_key, # Crucial for the buttons to work!
+                "unique_key": unique_key,
                 "menu_item": menu_item,
                 "ingredients": ingredients,
                 "quantity": quantity,
