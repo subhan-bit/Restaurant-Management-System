@@ -68,20 +68,6 @@ def index(request):
     })
 
 @login_required
-def unpaid_tables(request):
-    """
-    Display orders that have not yet been paid for.
-    """
-    unpaid_orders = Order.objects.filter(paid=False).exclude(
-        status__in=["CANCELLED"]
-    ).order_by("created_at")
-
-    return render(request, "alerts/unpaid_tables.html", {
-        "unpaid_orders": unpaid_orders,
-    })
-
-
-@login_required
 def mark_order_paid(request, order_id):
     """
     Mark an order as paid.
