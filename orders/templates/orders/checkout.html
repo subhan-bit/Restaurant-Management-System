@@ -87,6 +87,33 @@
         border-bottom: 1px solid #eee;
         padding-bottom: 10px;
       }
+
+      /* ✅ CLEAN RADIO UI */
+      .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      .radio-option input[type="radio"] {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+      }
+
+      .radio-option:hover {
+        color: #007bff;
+      }
+
       .payment-terminal {
         margin-top: 24px;
         border-top: 1px solid #eee;
@@ -100,11 +127,6 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
-      }
-      .payment-note {
-        margin: 12px 0 0;
-        font-size: 12px;
-        color: #666;
       }
       .form-group {
         margin-bottom: 16px;
@@ -120,13 +142,6 @@
         padding: 10px;
         border: 1px solid #ddd;
         border-radius: 4px;
-        font-size: 14px;
-        box-sizing: border-box;
-      }
-      .form-group input:focus {
-        outline: none;
-        border-color: #007bff;
-        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
       }
       .error-message {
         background-color: #f8d7da;
@@ -134,7 +149,6 @@
         padding: 12px;
         border-radius: 4px;
         margin-bottom: 16px;
-        border: 1px solid #f5c6cb;
       }
       .form-actions {
         display: flex;
@@ -143,41 +157,17 @@
       }
       .btn {
         padding: 10px 16px;
-        border: none;
         border-radius: 4px;
         cursor: pointer;
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-        display: inline-block;
-        text-align: center;
       }
       .btn-primary {
         background-color: #007bff;
         color: white;
         flex: 1;
       }
-      .btn-primary:hover {
-        background-color: #0056b3;
-      }
-      .btn-primary:disabled {
-        background-color: #8ab8ea;
-        cursor: not-allowed;
-      }
       .btn-secondary {
         background-color: #6c757d;
         color: white;
-      }
-      .btn-secondary:hover {
-        background-color: #545b62;
-      }
-      .empty-checkout {
-        text-align: center;
-        padding: 40px 20px;
-        color: #666;
-      }
-      .empty-checkout p {
-        margin: 10px 0;
       }
 
       @media (max-width: 768px) {
@@ -195,142 +185,161 @@
     <div class="checkout-container">
       <div class="checkout-header">
         <h1>Checkout</h1>
-        <div>
-          <a href="{% url 'menu:menu_full' %}" class="btn btn-secondary">← Back to Menu</a>
-        </div>
+        <a href="{% url 'menu:menu_full' %}" class="btn btn-secondary">← Back</a>
       </div>
 
       {% if basket_items %}
-        <div class="checkout-content">
-          <!-- Basket Review -->
-          <div class="basket-review">
-            <h2>Order Summary</h2>
-            {% for item in basket_items %}
-              <div class="checkout-item">
-                <div class="item-info">
-                  <div class="name">{{ item.menu_item.name }}</div>
-                  <div class="qty">Quantity: {{ item.quantity }}</div>
-                </div>
-                <div class="item-subtotal">£{{ item.subtotal|floatformat:2 }}</div>
-              </div>
-            {% endfor %}
-            <div class="basket-total-checkout">
-              <span>Total</span>
-              <span>£{{ basket_total|floatformat:2 }}</span>
+      <div class="checkout-content">
+
+        <!-- Basket -->
+        <div class="basket-review">
+          <h2>Order Summary</h2>
+          {% for item in basket_items %}
+          <div class="checkout-item">
+            <div class="item-info">
+              <div class="name">{{ item.menu_item.name }}</div>
+              <div class="qty">Qty: {{ item.quantity }}</div>
             </div>
+            <div>£{{ item.subtotal|floatformat:2 }}</div>
           </div>
+          {% endfor %}
 
-          <!-- Checkout Form -->
-          <div class="checkout-form">
-            <h2>Your Details</h2>
-            {% if error %}
-              <div class="error-message">{{ error }}</div>
-            {% endif %}
-            <form method="POST">
-              {% csrf_token %}
-              <div class="form-group">
-                <label for="name">Name *</label>
-                <input type="text" id="name" name="name" required placeholder="Enter your name" value="{{ name_value|default:'' }}" />
-              </div>
-              <div class="form-group">
-                <label for="table">Table Number *</label>
-                <input type="text" id="table" name="table" required placeholder="Enter table number" value="{{ table_value|default:'' }}" />
-              </div>
-
-              <div class="payment-terminal">
-                <h3>Mock Payment Terminal</h3>
-                <div class="form-group">
-                  <label for="cardholder_name">Cardholder Name *</label>
-                  <input
-                    type="text"
-                    id="cardholder_name"
-                    name="cardholder_name"
-                    required
-                    placeholder="Name on card"
-                    value="{{ cardholder_name_value|default:'' }}"
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="card_number">Card Number *</label>
-                  <input
-                    type="text"
-                    id="card_number"
-                    name="card_number"
-                    required
-                    inputmode="numeric"
-                    maxlength="19"
-                    placeholder="1234 5678 9012 3456"
-                    value="{{ card_number_value|default:'' }}"
-                  />
-                </div>
-                <div class="payment-row">
-                  <div class="form-group">
-                    <label for="expiry_date">Expiry (MM/YY) *</label>
-                    <input
-                      type="text"
-                      id="expiry_date"
-                      name="expiry_date"
-                      required
-                      maxlength="5"
-                      placeholder="MM/YY"
-                      value="{{ expiry_date_value|default:'' }}"
-                    />
-                  </div>
-                  <div class="form-group">
-                    <label for="cvv">CVV *</label>
-                    <input
-                      type="password"
-                      id="cvv"
-                      name="cvv"
-                      required
-                      inputmode="numeric"
-                      maxlength="4"
-                      placeholder="123"
-                      value="{{ cvv_value|default:'' }}"
-                    />
-                  </div>
-                </div>
-                <p class="payment-note">This is a demo terminal.</p>
-              </div>
-              <div class="form-actions">
-                <button type="submit" class="btn btn-primary" id="confirm-order-btn" disabled>Confirm Order</button>
-                <a href="{% url 'menu:menu_full' %}" class="btn btn-secondary">Cancel</a>
-              </div>
-            </form>
+          <div class="basket-total-checkout">
+            <span>Total</span>
+            <span>£{{ basket_total|floatformat:2 }}</span>
           </div>
         </div>
-      {% else %}
-        <div class="empty-checkout">
-          <p>Your basket is empty</p>
-          <p>Add items from the menu to get started</p>
-          <a href="{% url 'menu:menu_full' %}" class="btn btn-primary" style="margin-top: 20px;">Go to Menu</a>
+
+        <!-- Form -->
+        <div class="checkout-form">
+          <h2>Your Details</h2>
+
+          {% if error %}
+          <div class="error-message">{{ error }}</div>
+          {% endif %}
+
+          <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+              <label>Name *</label>
+              <input type="text" name="name" required value="{{ name_value|default:'' }}">
+            </div>
+
+            <!-- ✅ CLEAN SERVICE TYPE -->
+            <div class="form-group">
+              <label>Service Type *</label>
+              <div class="radio-group">
+
+                <label class="radio-option">
+                  <input type="radio" name="service_type" value="PICKUP"
+                    {% if service_type_value == "PICKUP" or not service_type_value %}checked{% endif %}>
+                  <span>Pickup</span>
+                </label>
+
+                <label class="radio-option">
+                  <input type="radio" name="service_type" value="TABLE"
+                    {% if service_type_value == "TABLE" %}checked{% endif %}>
+                  <span>Table Service</span>
+                </label>
+
+              </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="form-group" id="table-group">
+              <label>Table Number</label>
+              <input type="text" id="table" name="table" value="{{ table_value|default:'' }}">
+            </div>
+
+            <!-- PAYMENT METHOD -->
+            <div class="form-group">
+              <label>Payment Method *</label>
+              <div class="radio-group">
+
+                <label class="radio-option">
+                  <input type="radio" name="payment_method" value="online"
+                    {% if payment_method_value == "online" or not payment_method_value %}checked{% endif %}>
+                  <span>Pay Online</span>
+                </label>
+
+                <label class="radio-option" id="pay-at-table-option" style="display: none;">
+                  <input type="radio" name="payment_method" value="table"
+                    {% if payment_method_value == "table" %}checked{% endif %}>
+                  <span>Pay at Table</span>
+                </label>
+
+              </div>
+            </div>
+
+            <!-- PAYMENT CARD DETAILS -->
+            <div class="payment-terminal" id="payment-terminal">
+              <h3>Card Details</h3>
+
+              <div class="form-group">
+                <label>Cardholder Name *</label>
+                <input type="text" name="cardholder_name">
+              </div>
+
+              <div class="form-group">
+                <label>Card Number *</label>
+                <input type="text" name="card_number">
+              </div>
+
+              <div class="payment-row">
+                <div class="form-group">
+                  <label>Expiry *</label>
+                  <input type="text" name="expiry_date">
+                </div>
+
+                <div class="form-group">
+                  <label>CVV *</label>
+                  <input type="password" name="cvv">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Confirm Order</button>
+              <a href="{% url 'menu:menu_full' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+
+          </form>
         </div>
+      </div>
       {% endif %}
     </div>
+
     <script>
-      const paymentRequiredFields = [
-        document.getElementById('cardholder_name'),
-        document.getElementById('card_number'),
-        document.getElementById('expiry_date'),
-        document.getElementById('cvv')
-      ].filter(Boolean);
+      const serviceRadios = document.querySelectorAll('input[name="service_type"]');
+      const tableGroup = document.getElementById('table-group');
+      const payAtTableOption = document.getElementById('pay-at-table-option');
+      const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+      const paymentTerminal = document.getElementById('payment-terminal');
 
-      const confirmOrderButton = document.getElementById('confirm-order-btn');
-
-      function toggleConfirmButton() {
-        if (!confirmOrderButton || paymentRequiredFields.length === 0) {
-          return;
+      function toggleTable() {
+        const selected = document.querySelector('input[name="service_type"]:checked').value;
+        const isTable = selected === 'TABLE';
+        tableGroup.style.display = isTable ? 'block' : 'none';
+        payAtTableOption.style.display = isTable ? 'flex' : 'none';
+        // If switching away from TABLE while "pay at table" is selected, revert to online
+        if (!isTable) {
+          document.querySelector('input[name="payment_method"][value="online"]').checked = true;
+          togglePaymentMethod();
         }
-
-        const allFilled = paymentRequiredFields.every((field) => field.value.trim().length > 0);
-        confirmOrderButton.disabled = !allFilled;
       }
 
-      paymentRequiredFields.forEach((field) => {
-        field.addEventListener('input', toggleConfirmButton);
-      });
+      function togglePaymentMethod() {
+        const method = document.querySelector('input[name="payment_method"]:checked').value;
+        paymentTerminal.style.display = method === 'online' ? 'block' : 'none';
+      }
 
-      toggleConfirmButton();
+      serviceRadios.forEach(r => r.addEventListener('change', toggleTable));
+      paymentRadios.forEach(r => r.addEventListener('change', togglePaymentMethod));
+
+      toggleTable();
+      togglePaymentMethod();
     </script>
+
   </body>
 </html>

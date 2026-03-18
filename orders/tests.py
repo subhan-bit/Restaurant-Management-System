@@ -13,7 +13,8 @@ class OrderModelTest(TestCase):
         """Test creating an order with all required fields"""
         order = Order.objects.create(
             name="John Doe",
-            table="5"
+            table="5",
+            service_type="TABLE"
         )
         self.assertEqual(order.name, "John Doe")
         self.assertEqual(order.table, "5")
@@ -24,7 +25,8 @@ class OrderModelTest(TestCase):
         """Test that new orders have default status of REQUESTED"""
         order = Order.objects.create(
             name="Jane Smith",
-            table="3"
+            table="3",
+            service_type="TABLE"
         )
         self.assertEqual(order.status, "REQUESTED")
     
@@ -32,7 +34,8 @@ class OrderModelTest(TestCase):
         """Test the string representation of an order"""
         order = Order.objects.create(
             name="Test User",
-            table="10"
+            table="10",
+            service_type="TABLE"
         )
         expected = f"Order {order.id} - Test User (Table 10)"
         self.assertEqual(str(order), expected)
@@ -41,7 +44,8 @@ class OrderModelTest(TestCase):
         """Test that order status can be changed to valid choices"""
         order = Order.objects.create(
             name="Test User",
-            table="2"
+            table="2",
+            service_type="TABLE"
         )
         for status_code, _ in Order.STATUS_CHOICES:
             order.status = status_code
@@ -178,6 +182,7 @@ class CheckoutViewTest(TestCase):
         data = {
             'name': 'John Doe',
             'table': '5',
+            'service_type': 'TABLE',
             'cardholder_name': 'John Doe',
             'card_number': '4242 4242 4242 4242',
             'expiry_date': '12/30',
@@ -326,3 +331,95 @@ class OrderTimeTrackingTest(TestCase):
         order.status = 'SERVED'
         order.save()
         self.assertFalse(order.is_delayed())
+
+
+class PayAtTableCheckoutTest(TestCase):
+    """Tests for pay-at-table checkout feature."""
+
+    def setUp(self):
+        self.menu_item = MenuItem.objects.create(
+            name="Steak",
+            description="Grilled steak",
+            price=18.99,
+            calories=700,
+            available=True,
+        )
+        self.client = Client()
+        session = self.client.session
+        session['basket'] = {'items': {str(self.menu_item.id): {'qty': 1}}}
+        session.save()
+
+    def test_pay_online_sets_paid_true(self):
+        """Paying online marks the order as paid."""
+        data = {
+            'name': 'Alice',
+            'table': '3',
+            'service_type': 'TABLE',
+            'payment_method': 'online',
+            'cardholder_name': 'Alice',
+            'card_number': '4242424242424242',
+            'expiry_date': '12/30',
+            'cvv': '123',
+        }
+        response = self.client.post(reverse('orders:checkout'), data)
+        self.assertEqual(response.status_code, 302)
+        order = Order.objects.first()
+        self.assertTrue(order.paid)
+
+    def test_pay_at_table_sets_paid_false(self):
+        """Choosing pay-at-table leaves the order unpaid."""
+        data = {
+            'name': 'Bob',
+            'table': '7',
+            'service_type': 'TABLE',
+            'payment_method': 'table',
+        }
+        response = self.client.post(reverse('orders:checkout'), data)
+        self.assertEqual(response.status_code, 302)
+        order = Order.objects.first()
+        self.assertFalse(order.paid)
+
+    def test_pay_at_table_no_card_required(self):
+        """Pay-at-table succeeds without card details."""
+        data = {
+            'name': 'Carol',
+            'table': '2',
+            'service_type': 'TABLE',
+            'payment_method': 'table',
+        }
+        response = self.client.post(reverse('orders:checkout'), data)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Order.objects.count(), 1)
+
+    def test_pay_at_table_requires_table_service(self):
+        """Pay-at-table is rejected for pickup orders."""
+        data = {
+            'name': 'Dave',
+            'service_type': 'PICKUP',
+            'payment_method': 'table',
+        }
+        response = self.client.post(reverse('orders:checkout'), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'only available for table service')
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_pay_online_with_bad_card_rejected(self):
+        """Online payment with invalid card is rejected."""
+        data = {
+            'name': 'Eve',
+            'table': '4',
+            'service_type': 'TABLE',
+            'payment_method': 'online',
+            'cardholder_name': 'Eve',
+            'card_number': '0000000000000000',
+            'expiry_date': '12/30',
+            'cvv': '123',
+        }
+        response = self.client.post(reverse('orders:checkout'), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_new_order_defaults_paid_false(self):
+        """Orders default to unpaid."""
+        order = Order.objects.create(name='Test', table='1', service_type='TABLE')
+        self.assertFalse(order.paid)

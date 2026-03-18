@@ -4,7 +4,6 @@ from django.utils import timezone
 from menu.models import MenuItem
 
 def format_timedelta(delta):
-    """Format timedelta object to string like '10m 5s' or '2h 30m'"""
     if not delta:
         return "N/A"
     
@@ -20,12 +19,13 @@ def format_timedelta(delta):
     parts = []
     if hours > 0:
         parts.append(f"{hours}h")
-    if minutes > 0 or hours > 0:  # Show minutes even if 0 when there are hours
+    if minutes > 0 or hours > 0:
         parts.append(f"{minutes}m")
-    if seconds > 0:  # Only show seconds if less than an hour
+    if seconds > 0:
         parts.append(f"{seconds}s")
     
     return " ".join(parts) if parts else "0s"
+
 
 class Order(models.Model):
     STATUS_CHOICES = [
@@ -36,25 +36,41 @@ class Order(models.Model):
         ('SERVED', 'Served'),
         ('CANCELLED', 'Cancelled'),
     ]
+
+    # ✅ NEW
+    SERVICE_CHOICES = [
+        ('PICKUP', 'Pickup'),
+        ('TABLE', 'Table Service'),
+    ]
     
     name = models.CharField(max_length=200)
-    table = models.CharField(max_length=50)
+
+    # ✅ UPDATED
+    table = models.CharField(max_length=50, blank=True, null=True)
+
+    # ✅ NEW
+    service_type = models.CharField(
+        max_length=10,
+        choices=SERVICE_CHOICES,
+        default='PICKUP'
+    )
+
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='REQUESTED')
     created_at = models.DateTimeField(auto_now_add=True)
-    
     paid = models.BooleanField(default=False)
 
-    #Fields for time tracking
     preparing_at = models.DateTimeField(null=True, blank=True)
     ready_at = models.DateTimeField(null=True, blank=True)
     served_at = models.DateTimeField(null=True, blank=True)
     
-    def __str__(self) -> str:
-        return f"Order {self.id} - {self.name} (Table {self.table})"
-    
+    def __str__(self):
+        table_part = f" (Table {self.table})" if self.table else ""
+        return f"Order {self.id} - {self.name}{table_part}"
+
     def save(self, *args, **kwargs):
-        #*****
-        # Update time tracking fields based on status changes
+        if self.service_type == 'PICKUP':
+            self.table = None
+
         if self.status == 'PREPARING' and self.preparing_at is None:
             self.preparing_at = timezone.now()
         elif self.status == 'READY' and self.ready_at is None:
@@ -64,54 +80,42 @@ class Order(models.Model):
         
         super().save(*args, **kwargs)
 
-
     def time_since_placed(self):
-        #Calculate time since placed
         if self.created_at:
-            delta = timezone.now() - self.created_at
-            return format_timedelta(delta)
+            return format_timedelta(timezone.now() - self.created_at)
         return "N/A"
       
     def time_in_preparing(self):
-        #Calculate time spent prepating
         if not self.preparing_at:
             return "N/A"
-        
-        end_time = self.ready_at or timezone.now()
-        delta = end_time - self.preparing_at
-        return format_timedelta(delta)
+        return format_timedelta((self.ready_at or timezone.now()) - self.preparing_at)
 
     def time_waiting_for_delivery(self):
-        #Calculate time order has been ready but not serverd
-
         if not self.ready_at:
             return "N/A"
-        end_time = self.served_at or timezone.now()
-        delta = end_time - self.ready_at
-        return format_timedelta(delta)
+        return format_timedelta((self.served_at or timezone.now()) - self.ready_at)
 
     def total_time(self):
-        #Calculate total time from placed to served
         if not self.served_at:
             return "In Progress"
-        delta = self.served_at - self.created_at
-        return format_timedelta(delta)
+        return format_timedelta(self.served_at - self.created_at)
 
     def is_delayed(self):
-        # Check if the order is delayed (>30 minutes)
         if self.paid or self.status in ['SERVED', 'CANCELLED']:
             return False
-        elapsed_time = timezone.now() - self.created_at
-        return elapsed_time > timedelta(minutes=30)
-    
+        return (timezone.now() - self.created_at) > timedelta(minutes=30)
 
 
 class OrderItem(models.Model):
-    """Represents a single menu item within an order"""
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
     menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField(default=1)
     price = models.DecimalField(max_digits=6, decimal_places=2)
     
-    def __str__(self) -> str:
+    def __str__(self):
         return f"{self.menu_item.name} x{self.quantity} in Order {self.order.id}"
+    
+    def ready_message(self):
+        if self.service_type == "PICKUP":
+            return f"Order {self.id} is ready for pickup"
+        return f"Order {self.id} is ready for table service"

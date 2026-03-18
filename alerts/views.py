@@ -41,22 +41,6 @@ def index(request):
                 alert = WaiterCall.objects.get(id=alert_id)
                 alert.is_resolved = True
                 alert.save()
-        if alert_type == "order":
-            alert = get_object_or_404(Alert, id=alert_id)
-
-            if request.user.is_authenticated:
-                order = alert.order_item
-                order.status = "SERVED"
-                order.save()
-
-                alert.save()
-
-        elif alert_type == "waiter":
-            waiter_call = get_object_or_404(WaiterCall, id=alert_id)
-
-            if request.user.is_authenticated:
-                waiter_call.is_resolved = True
-                waiter_call.save()
 
         return redirect("alerts:index")
 
@@ -70,6 +54,9 @@ def index(request):
     assigned_tables = Table.objects.filter(current_waiter__isnull=False).select_related('current_waiter__user')
     free_tables = Table.objects.filter(current_waiter__isnull=True)
     my_tables = Table.objects.filter(current_waiter=waiter) if waiter else []
+    unpaid_orders = Order.objects.filter(paid=False).exclude(
+        status__in=["CANCELLED"]
+    ).prefetch_related('items__menu_item').order_by('created_at')
 
     return render(request, "alerts/index.html", {
         "alerts": alerts,
@@ -77,20 +64,19 @@ def index(request):
         "free_tables": free_tables,
         "my_tables": my_tables,
         "waiter": waiter,
+        "unpaid_orders": unpaid_orders,
     })
 
-def unpaid_tables(request):
+@login_required
+def mark_order_paid(request, order_id):
     """
-    Display tables that have orders served but not yet paid.
+    Mark an order as paid.
     """
-
-    unpaid_orders = Order.objects.filter(status="SERVED")
-
-    tables = sorted(set(order.table for order in unpaid_orders))
-
-    return render(request, "alerts/unpaid_tables.html", {
-        "tables": tables
-    })
+    if request.method == "POST":
+        order = get_object_or_404(Order, id=order_id)
+        order.paid = True
+        order.save()
+    return redirect("alerts:index")
 
 
 
