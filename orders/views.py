@@ -160,11 +160,13 @@ def track_order(request):
     searched = False
     
     # If customer is selected, get their orders
-    if selected_name and selected_table:
+    if selected_name:
         searched = True
+        filters = {'name': selected_name}
+        if selected_table and selected_table != 'None':
+            filters['table'] = selected_table
         customer_orders = Order.objects.filter(
-            name=selected_name,
-            table=selected_table
+            **filters
         ).order_by('created_at').prefetch_related('items__menu_item')
     
     # Check if order is completed (for auto-refresh)
@@ -182,3 +184,51 @@ def track_order(request):
         'auto_refresh': auto_refresh,
     })
     
+def modify_order(request, order_id):
+    """Waiter can add items to existing order."""
+    order = get_object_or_404(Order, id=order_id)
+    
+    # Only allow modifying orders that aren't served/cancelled
+    if order.status in ['SERVED', 'CANCELLED']:
+        messages.error(request, 'Cannot modify completed or cancelled orders.')
+        return redirect('admin:orders_order_change', order.id)
+    
+    if request.method == 'POST':
+        # Get item to add from form
+        item_id = request.POST.get('menu_item_id')
+        quantity = int(request.POST.get('quantity', 1))
+        
+        if item_id:
+            menu_item = get_object_or_404(MenuItem, id=item_id)
+            
+            # Check if item already exists in order
+            existing_item = OrderItem.objects.filter(
+                order=order,
+                menu_item=menu_item
+            ).first()
+            
+            if existing_item:
+                # Increase quantity
+                existing_item.quantity += quantity
+                existing_item.save()
+                messages.success(request, f'Added {quantity} more {menu_item.name} to order')
+            else:
+                # Create new order item
+                OrderItem.objects.create(
+                    order=order,
+                    menu_item=menu_item,
+                    quantity=quantity,
+                    price=menu_item.price
+                )
+                messages.success(request, f'Added {menu_item.name} to order')
+            
+            return redirect('orders:modify_order', order_id=order.id)
+    
+    # Get all available menu items
+    menu_items = MenuItem.objects.filter(available=True).order_by('name')
+    
+    return render(request, 'orders/modify_order.html', {
+        'order': order,
+        'order_items': order.items.all(),
+        'menu_items': menu_items,
+    })

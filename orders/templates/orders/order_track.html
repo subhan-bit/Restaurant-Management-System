@@ -5,7 +5,6 @@
     {% load static %}
     <link rel="stylesheet" href="{% static 'menu/menustyles.css' %}" />
     <link rel="stylesheet" href="{% static 'shared/navbar.css' %}" />
-    <meta http-equiv="refresh" content="5">
     <style>
         body {
             margin: 0;
@@ -165,8 +164,7 @@
                         {% for customer in customers %}
                         <option value="{{ customer.name }}|{{ customer.table }}" 
                                 {% if customer.name == selected_name and customer.table == selected_table %}selected{% endif %}>
-                            {{ customer.name }} - Table {{ customer.table }}
-                        </option>
+                            {% if customer.table %}{{ customer.name }} - Table {{ customer.table }}{% else %}{{ customer.name }} - Pickup{% endif %}                            </option>
                         {% endfor %}
                     </select>
                 </div>
@@ -238,10 +236,12 @@
                 {% endfor %}
                 
                 {% if auto_refresh %}
-                    <p style="text-align: center; color: #999; font-size: 12px;">
-                        Auto-refreshing every 5 seconds
-                    </p>
-                {% else %}
+                    <script>
+                        setTimeout(function() {
+                            window.location.href = window.location.href;
+                        }, 20000);
+                    </script>
+                {% endif %}
                     <p style="text-align: center; color: #999; font-size: 12px;">
                         All orders completed - tracking stopped
                     </p>
@@ -251,7 +251,6 @@
                     <h2>No Orders Found</h2>
                     <p>No orders found for {{ selected_name }} at Table {{ selected_table }}</p>
                 </div>
-            {% endif %}
         {% endif %}
 
         <div style="text-align:center;">
@@ -261,15 +260,14 @@
 
     <script>
         function updateForm() {
-            const select = document.getElementById('customer');
-            const value = select.value;
-            if (value) {
-                const parts = value.split('|');
-                document.getElementById('name').value = parts[0];
-                document.getElementById('table').value = parts[1]
-                document.getElementById('id').value = parts[2];
-            }
+        const select = document.getElementById('customer');
+        const value = select.value;
+        if (value) {
+            const parts = value.split('|');
+            document.getElementById('name').value = parts[0];
+            document.getElementById('table').value = (parts[1] === 'None' || parts[1] === 'null') ? '' : parts[1];
         }
+    }
     </script>
 </body>
 </html>
