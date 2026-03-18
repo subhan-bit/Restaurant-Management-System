@@ -22,14 +22,14 @@
         </div>
       </div>
     </div>
-
+    <div class="page-wrapper">
     <div class="alert-container">
         <h1>Staff Login</h1>
 
         <div class="alert-box">
             <form method="POST">
                 {% csrf_token %}
-                <input type="text" name="username" placeholder="Username">
+                <input class="username-box" type="text" name="username" placeholder="Username">
                 <input type="password" name="password" placeholder="Password">
                 <button type="submit" class="button">Login</button>
             </form>
@@ -38,6 +38,7 @@
                 <p style="color:red;">{{ message }}</p>
             {% endfor %}
         </div>
+    </div>
     </div>
 
 </body>
