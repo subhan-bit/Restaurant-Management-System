@@ -76,7 +76,7 @@ function sendMessage() {
 
     if (!message) return;
 
-    addMessage("You", message);
+    addMessage("", message);
 
     let response = "Sorry, I did not understand that.";
 
@@ -89,7 +89,7 @@ function sendMessage() {
         }
     }
 
-    addMessage("Assistant", response);
+    addMessage("Oaxaca", response);
     input.value = "";
 }
 
@@ -99,6 +99,9 @@ function addMessage(sender, text) {
     div.innerText = sender + ": " + text;
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
+}
+
+window.onload = function() {addMessage("Oaxaca", "Hi, how can I help you today? You can ask about the menu, allergens, drinks, prices, and orders.");
 }
 </script>
 

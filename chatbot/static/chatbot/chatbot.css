@@ -11,7 +11,7 @@ body {
 }
 
 .chat-container {
-    width: 700px;
+    width: 800px;
     background-color: white;
     border: 1px solid #cccccc;
     padding: 20px;
@@ -33,7 +33,7 @@ body {
 
 #chat-box {
     border: 1px solid #7096c8;
-    height: 250px;
+    height: 350px;
     overflow: auto;
     padding: 10px;
     margin-bottom: 10px;
