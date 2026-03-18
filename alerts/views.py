@@ -54,6 +54,9 @@ def index(request):
     assigned_tables = Table.objects.filter(current_waiter__isnull=False).select_related('current_waiter__user')
     free_tables = Table.objects.filter(current_waiter__isnull=True)
     my_tables = Table.objects.filter(current_waiter=waiter) if waiter else []
+    unpaid_orders = Order.objects.filter(paid=False).exclude(
+        status__in=["CANCELLED"]
+    ).prefetch_related('items__menu_item').order_by('created_at')
 
     return render(request, "alerts/index.html", {
         "alerts": alerts,
@@ -61,6 +64,7 @@ def index(request):
         "free_tables": free_tables,
         "my_tables": my_tables,
         "waiter": waiter,
+        "unpaid_orders": unpaid_orders,
     })
 
 @login_required
@@ -86,7 +90,7 @@ def mark_order_paid(request, order_id):
         order = get_object_or_404(Order, id=order_id)
         order.paid = True
         order.save()
-    return redirect("alerts:unpaid_tables")
+    return redirect("alerts:index")
 
 
 

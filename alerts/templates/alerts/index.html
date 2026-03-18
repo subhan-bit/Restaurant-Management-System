@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Alerts</title>
+    <title>Staff Dashboard</title>
 
     {% load static %}
     <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}"/>
@@ -26,104 +26,193 @@
       </div>
     </div>
 
-    <div class="alert-container">
-        <h1>Alerts for Staff</h1>
+    <div class="dashboard">
 
-        <h2>Active Alerts</h2>
-        <div class="alert-box">
-            {% if alerts %}
-                {% for alert in alerts %}
-                    <div class="single-alert">
-                        <p>
-                            {% if alert.message %}
-                                {{ alert.message }}
-                            {% else %}
-                                🚨 Table {{ alert.table_number }} is calling a waiter!
-                            {% endif %}
-                            <br>
-                            <small>{{ alert.created_at }}</small>
-                        </p>
-                        <form method="POST">
-                            {% csrf_token %}
-                            <input type="hidden" name="alert_id" value="{{ alert.id }}">
-                            {% if alert.message %}
-                                <input type="hidden" name="alert_type" value="order">
-                            {% else %}
-                                <input type="hidden" name="alert_type" value="waiter">
-                            {% endif %}
-                            <button type="submit" class="button">Served</button>
-                        </form>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <p>No alerts to show right now.</p>
-            {% endif %}
+        <div class="dashboard-header">
+            <h1>Staff Dashboard</h1>
+            <p class="dashboard-subtitle">Logged in as <strong>{{ request.user.username }}</strong></p>
         </div>
 
-        <br>
+        <!-- ── ACTIVE ALERTS ─────────────────────────────────────── -->
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">🚨 Active Alerts</span>
+                <span class="badge badge-red">{{ alerts|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if alerts %}
+                    <div class="item-list">
+                        {% for alert in alerts %}
+                            <div class="list-item">
+                                <div class="item-info">
+                                    <span class="item-main">
+                                        {% if alert.message %}
+                                            {{ alert.message }}
+                                        {% else %}
+                                            Table {{ alert.table_number }} is calling a waiter
+                                        {% endif %}
+                                    </span>
+                                    <span class="item-meta">{{ alert.created_at }}</span>
+                                </div>
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                                    {% if alert.message %}
+                                        <input type="hidden" name="alert_type" value="order">
+                                    {% else %}
+                                        <input type="hidden" name="alert_type" value="waiter">
+                                    {% endif %}
+                                    <button type="submit" class="btn btn-green">Mark Served</button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-msg">No active alerts.</p>
+                {% endif %}
+            </div>
+        </section>
 
+        <!-- ── UNPAID ORDERS ─────────────────────────────────────── -->
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">💳 Unpaid Orders</span>
+                <span class="badge badge-orange">{{ unpaid_orders|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if unpaid_orders %}
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Service</th>
+                                    <th>Table</th>
+                                    <th>Status</th>
+                                    <th>Items</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in unpaid_orders %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.name }}</td>
+                                    <td>
+                                        {% if order.service_type == "TABLE" %}
+                                            <span class="tag tag-blue">Table Service</span>
+                                        {% else %}
+                                            <span class="tag tag-grey">Pickup</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ order.table|default:"—" }}</td>
+                                    <td>{{ order.get_status_display }}</td>
+                                    <td class="items-cell">
+                                        {% for item in order.items.all %}
+                                            <span>{{ item.menu_item.name }} &times;{{ item.quantity }}</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="{% url 'alerts:mark_order_paid' order.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-green">Mark Paid</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty-msg">No unpaid orders right now.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- ── TABLE MANAGEMENT (waiters only) ──────────────────── -->
         {% if waiter %}
-        <h2>My Tables</h2>
-        <div class="alert-box">
-            {% if my_tables %}
-                {% for table in my_tables %}
-                    <div class="single-alert">
-                        <p>Table {{ table.number }}</p>
-                        <form method="POST">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="release">
-                            <input type="hidden" name="table_id" value="{{ table.id }}">
-                            <button type="submit" class="button">Release</button>
-                        </form>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <p>You have no tables assigned.</p>
-            {% endif %}
+
+        <div class="two-col">
+
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-title">🪑 My Tables</span>
+                    <span class="badge badge-blue">{{ my_tables|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if my_tables %}
+                        <div class="item-list">
+                            {% for table in my_tables %}
+                                <div class="list-item">
+                                    <span class="item-main">Table {{ table.number }}</span>
+                                    <form method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="release">
+                                        <input type="hidden" name="table_id" value="{{ table.id }}">
+                                        <button type="submit" class="btn btn-outline">Release</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="empty-msg">No tables assigned to you.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-title">☑️ Available Tables</span>
+                    <span class="badge badge-green">{{ free_tables|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if free_tables %}
+                        <div class="item-list">
+                            {% for table in free_tables %}
+                                <div class="list-item">
+                                    <span class="item-main">Table {{ table.number }}</span>
+                                    <form method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="claim">
+                                        <input type="hidden" name="table_id" value="{{ table.id }}">
+                                        <button type="submit" class="btn btn-blue">Claim</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="empty-msg">No free tables available.</p>
+                    {% endif %}
+                </div>
+            </section>
+
         </div>
 
-        <br>
-
-        <h2>Available Tables</h2>
-        <div class="alert-box">
-            {% if free_tables %}
-                {% for table in free_tables %}
-                    <div class="single-alert">
-                        <p>Table {{ table.number }}</p>
-                        <form method="POST">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="claim">
-                            <input type="hidden" name="table_id" value="{{ table.id }}">
-                            <button type="submit" class="button">Claim</button>
-                        </form>
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">📋 All Table Assignments</span>
+            </div>
+            <div class="card-body">
+                {% if assigned_tables %}
+                    <div class="item-list">
+                        {% for table in assigned_tables %}
+                            <div class="list-item list-item--readonly">
+                                <span class="item-main">Table {{ table.number }}</span>
+                                <span class="tag tag-grey">{{ table.current_waiter.user.username }}</span>
+                            </div>
+                        {% endfor %}
                     </div>
-                {% endfor %}
-            {% else %}
-                <p>No free tables available.</p>
-            {% endif %}
-        </div>
+                {% else %}
+                    <p class="empty-msg">No tables currently assigned.</p>
+                {% endif %}
+            </div>
+        </section>
 
-        <br>
-
-        <h2>All Table Assignments</h2>
-        <div class="alert-box">
-            {% if assigned_tables %}
-                {% for table in assigned_tables %}
-                    <div class="single-alert">
-                        <p>Table {{ table.number }} → {{ table.current_waiter.user.username }}</p>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <p>No tables currently assigned.</p>
-            {% endif %}
-        </div>
         {% else %}
-            <p>You are not registered as a waiter.</p>
+        <p class="not-waiter-msg">You are not registered as a waiter.</p>
         {% endif %}
 
-        <br>
-        <a href="/" class="button">Home</a>
-        <a href="/menu/full/" class="button">Back to Menu</a>
     </div>
 
 </body>
