@@ -46,65 +46,71 @@ def checkout(request):
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
         table = request.POST.get('table', '').strip()
-        service_type = request.POST.get('service_type', 'PICKUP')  # ✅ NEW
+        service_type = request.POST.get('service_type', 'PICKUP')
+        payment_method = request.POST.get('payment_method', 'online')
 
         cardholder_name = request.POST.get('cardholder_name', '').strip()
         card_number = request.POST.get('card_number', '').strip()
         expiry_date = request.POST.get('expiry_date', '').strip()
         cvv = request.POST.get('cvv', '').strip()
-        
-        # ✅ UPDATED validation
+
+        context_defaults = {
+            'basket_items': basket_items,
+            'basket_total': basket.get_total(),
+            'name_value': name,
+            'table_value': table,
+            'service_type_value': service_type,
+            'payment_method_value': payment_method,
+        }
+
         if not name:
             return render(request, 'orders/checkout.html', {
-                'basket_items': basket_items,
-                'basket_total': basket.get_total(),
+                **context_defaults,
                 'error': 'Please provide your name.'
             })
 
         if service_type == 'TABLE' and not table:
             return render(request, 'orders/checkout.html', {
-                'basket_items': basket_items,
-                'basket_total': basket.get_total(),
+                **context_defaults,
                 'error': 'Please provide table number.',
-                'name_value': name,
-                'service_type_value': service_type,
             })
 
-        if not all([cardholder_name, card_number, expiry_date, cvv]):
+        # "Pay at table" is only available for table service
+        if payment_method == 'table' and service_type != 'TABLE':
             return render(request, 'orders/checkout.html', {
-                'basket_items': basket_items,
-                'basket_total': basket.get_total(),
-                'error': 'Please complete payment.',
-                'name_value': name,
-                'table_value': table,
-                'service_type_value': service_type,
+                **context_defaults,
+                'error': 'Pay at table is only available for table service.',
             })
 
         if not basket_items:
             return redirect('menu:menu_full')
 
-        approved, error = _mock_payment_approved(
-            card_number, expiry_date, cvv, cardholder_name
-        )
+        # Only validate card details when paying online
+        if payment_method == 'online':
+            if not all([cardholder_name, card_number, expiry_date, cvv]):
+                return render(request, 'orders/checkout.html', {
+                    **context_defaults,
+                    'error': 'Please complete payment.',
+                })
 
-        if not approved:
-            return render(request, 'orders/checkout.html', {
-                'basket_items': basket_items,
-                'basket_total': basket.get_total(),
-                'error': error,
-                'name_value': name,
-                'table_value': table,
-                'service_type_value': service_type,
-            })
+            approved, error = _mock_payment_approved(
+                card_number, expiry_date, cvv, cardholder_name
+            )
+
+            if not approved:
+                return render(request, 'orders/checkout.html', {
+                    **context_defaults,
+                    'error': error,
+                })
 
         if service_type == 'PICKUP':
             table = None
 
-        # ✅ UPDATED
         order = Order.objects.create(
             name=name,
             table=table,
             service_type=service_type,
+            paid=(payment_method == 'online'),
         )
         
         for item in basket_items:

@@ -1,46 +1,216 @@
+/* ── Base ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f7f9f4;
-    margin: 10px;
-    padding: 10px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 0;
+    color: #1a1a1a;
 }
 
-.alert-container {
-    max-width: 800px;
-    margin: 50px auto;
-    background-color: #3ea1cc;
-    padding: 30px;
-    border-radius: 6px;
+/* ── Dashboard layout ───────────────────────────────────────── */
+.dashboard {
+    max-width: 1100px;
+    margin: 90px auto 60px;
+    padding: 0 24px;
 }
 
-.alert-container h1 {
-    margin-top: 0;
+.dashboard-header {
+    margin-bottom: 28px;
 }
 
-.alert-box {
-    background-color: #fcfbfb;
-    border: 1px solid #ddd;
-    padding: 20px;
-    margin-bottom: 25px;
+.dashboard-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 4px;
 }
 
-.alert-description {
-    color: #040000;
-    margin-bottom: 20px;
+.dashboard-subtitle {
+    color: #555;
+    font-size: 14px;
+    margin: 0;
 }
 
+/* ── Card ───────────────────────────────────────────────────── */
+.card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
 
-.button {
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee;
+    background: #fafafa;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 600;
+    flex: 1;
+}
+
+.card-body {
+    padding: 16px 20px;
+}
+
+/* ── Two-column grid ────────────────────────────────────────── */
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 680px) {
+    .two-col { grid-template-columns: 1fr; }
+}
+
+/* ── Item list (alerts & table rows) ───────────────────────── */
+.item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #f7f9fc;
+    border-radius: 7px;
+    border: 1px solid #e8ecf1;
+}
+
+.list-item--readonly {
+    background: #fafafa;
+}
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+}
+
+.item-main {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.item-meta {
+    font-size: 12px;
+    color: #888;
+}
+
+/* ── Badges ─────────────────────────────────────────────────── */
+.badge {
     display: inline-block;
-    padding: 10px 15px;
-    background-color: #181919;
-    color: white;
-    text-decoration: none;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 28px;
+    text-align: center;
+}
+.badge-red    { background: #fde8e8; color: #c0392b; }
+.badge-orange { background: #fef3e0; color: #b7650a; }
+.badge-blue   { background: #e0effe; color: #1a5ea8; }
+.badge-green  { background: #e2f5ea; color: #1a7a3c; }
+
+/* ── Tags (inline labels) ───────────────────────────────────── */
+.tag {
+    display: inline-block;
+    padding: 3px 9px;
     border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.tag-blue { background: #dbeafe; color: #1e40af; }
+.tag-grey { background: #e5e7eb; color: #374151; }
+
+/* ── Buttons ────────────────────────────────────────────────── */
+.btn {
+    display: inline-block;
+    padding: 7px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity .15s, background .15s;
+    text-decoration: none;
+}
+.btn:hover { opacity: .85; }
+
+.btn-green   { background: #22c55e; color: #fff; }
+.btn-blue    { background: #3b82f6; color: #fff; }
+.btn-outline { background: transparent; color: #555; border: 1px solid #ccc; }
+.btn-outline:hover { background: #f3f4f6; opacity: 1; }
+
+/* ── Data table (unpaid orders) ─────────────────────────────── */
+.table-wrapper {
+    overflow-x: auto;
 }
 
-.button:hover {
-    background-color: #1952ae;
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
 }
 
+.data-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: #f3f4f6;
+    font-weight: 600;
+    color: #374151;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tbody tr:hover td {
+    background: #f9fafb;
+}
+
+.items-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: #555;
+}
+
+/* ── Misc ───────────────────────────────────────────────────── */
+.empty-msg {
+    color: #888;
+    font-size: 14px;
+    margin: 0;
+    padding: 6px 0;
+}
+
+.not-waiter-msg {
+    color: #888;
+    font-size: 14px;
+    text-align: center;
+    margin-top: 8px;
+}
 
