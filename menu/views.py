@@ -79,9 +79,13 @@ def menu_full(request):
 
 @require_http_methods(["POST"])
 def add_to_basket(request, item_id):
+    # Read the ingredient_ids from the JSON body sent by basket.js
+    data = json.loads(request.body)
+    ingredient_ids = data.get("ingredient_ids", [])
+    
     basket = Basket(request)
-    # UPDATED: We pass an empty list for ingredients when adding from the main menu button
-    basket.add(item_id, qty=1, ingredient_ids=[])
+    # Pass the ingredient list to the basket service
+    basket.add(item_id, qty=1, ingredient_ids=ingredient_ids)
 
     return JsonResponse({"success": True})
 
@@ -91,7 +95,7 @@ def update_basket(request):
     data = json.loads(request.body)
 
     basket = Basket(request)
-    # UPDATED: data["item_id"] now carries the 'unique_key' from the sidebar buttons
+    # Note: data["item_id"] now carries the unique_key string
     basket.update(data["item_id"], data["action"])
 
     return JsonResponse({"success": True})
@@ -102,7 +106,7 @@ def remove_from_basket(request):
     data = json.loads(request.body)
 
     basket = Basket(request)
-    # UPDATED: data["item_id"] now carries the 'unique_key'
+    # Note: data["item_id"] now carries the unique_key string
     basket.remove(data["item_id"])
 
     return JsonResponse({"success": True})
