@@ -30,8 +30,8 @@
             <form method="POST">
                 {% csrf_token %}
                 <input class="username-box" type="text" name="username" placeholder="Username">
-                <input type="password" name="password" placeholder="Password">
-                <button type="submit" class="button">Login</button>
+                <input class="password-box" type="password" name="password" placeholder="Password">
+                <button class="login-box" type="submit" class="button">Login</button>
             </form>
 
             {% for message in messages %}
