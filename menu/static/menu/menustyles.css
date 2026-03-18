@@ -1,3 +1,7 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 .top-bar {
     background-color: rgb(26, 177, 236);
     color: white;
@@ -100,13 +104,12 @@
 .apply-button {
     background-color: rgb(26, 177, 236);
     border-style: none;
-    border-radius: 5px;
+    border-radius: 6px;
     font-size: 14px;
     padding: 8px 16px;
     font-weight: bold;
     color: white;
     transition: background-color 0.3s;
-    margin-right: 16px;
 }
 
 .apply-button:hover {
@@ -151,39 +154,82 @@
 }
 
 .filters-box {
-    max-width: 1190px;
-    margin: auto;
-    margin-bottom: 20px;
-}
-
-.filters-checkbox {
-    margin-right: 16px;
-}
-
-.filter-div {
-    margin-left: auto;
-    margin-right: auto;
-    margin: auto;
-}
-
-.filter-input {
-    margin-right: 18px;
+    max-width: 1200px;
+    margin: 0 auto 24px;
+    padding: 0 16px;
 }
 
 .filters-container {
-    display: grid;
-    column-gap: 10px;
-    row-gap: 30px;
-    margin: auto;
-    justify-content: center;
-    align-items: center;
-    max-width: 1200px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+    padding: 20px 24px;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 140px;
+    min-width: 120px;
+}
+
+.filter-field--checkboxes {
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+.filter-field--actions {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.filter-input {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #333;
+    background: #fafafa;
+    transition: border-color 0.2s;
     width: 100%;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 390px));
+}
+
+.filter-input:focus {
+    outline: none;
+    border-color: rgb(26, 177, 236);
+    background: #fff;
+}
+
+.filters-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    cursor: pointer;
 }
 
 body {
-    padding-top: 80px;
+    padding-top: 110px;
     padding-bottom: 300px;
     min-height: 800px;
 }
@@ -202,9 +248,9 @@ h1 {
 .basket-sidebar {
     position: fixed;
     right: 0;
-    top: 65px;
+    top: 100px;
     width: 350px;
-    height: calc(100vh - 65px);
+    height: calc(100vh - 100px);
     background: #ffffff;
     border-left: 2px solid #e0e0e0;
     padding: 20px;
