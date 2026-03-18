@@ -3,14 +3,16 @@
  * Handles adding, updating, and removing items from the shopping basket
  */
 
-
-
-function addToBasket(itemId) {
+function addToBasket(itemId, ingredientIds = []) {
     fetch(`/menu/basket/add/${itemId}/`, {
         method: 'POST',
         headers: {
+            'Content-Type': 'application/json',
             'X-CSRFToken': getCookie('csrftoken')
-        }
+        },
+        body: JSON.stringify({
+            ingredient_ids: ingredientIds
+        })
     })
     .then(res => res.json())
     .then(data => {
@@ -23,7 +25,6 @@ function addToBasket(itemId) {
     })
     .catch(() => showNotification('An error occurred', 'error'));
 }
-
 
 function updateBasketQuantity(itemId, action) {
     fetch('/menu/basket/update/', {
@@ -48,7 +49,6 @@ function updateBasketQuantity(itemId, action) {
     .catch(() => showNotification('An error occurred', 'error'));
 }
 
-
 function removeBasketItem(itemId) {
     if (!confirm('Remove this item from your basket?')) return;
 
@@ -72,51 +72,46 @@ function removeBasketItem(itemId) {
     .catch(() => showNotification('An error occurred', 'error'));
 }
 
-
 function getCookie(name) {
     let cookieValue = null;
-
     if (document.cookie) {
         const cookies = document.cookie.split(';');
-
         for (let cookie of cookies) {
             cookie = cookie.trim();
-
             if (cookie.startsWith(name + '=')) {
                 cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
                 break;
             }
         }
     }
-
     return cookieValue;
 }
 
-
 function showNotification(message, type) {
     const notification = document.createElement('div');
-
     notification.className = `notification notification-${type}`;
     notification.textContent = message;
-
     document.body.appendChild(notification);
-
     setTimeout(() => notification.classList.add('show'), 10);
-
     setTimeout(() => {
         notification.classList.remove('show');
         setTimeout(() => notification.remove(), 300);
     }, 3000);
 }
 
-
 document.addEventListener('DOMContentLoaded', () => {
-
     // Add-to-basket buttons
     document.querySelectorAll('.add-basket-button').forEach(button => {
         button.addEventListener('click', function () {
             const itemId = this.dataset.itemId;
-            addToBasket(itemId);
+            const ingredientIds = [];
+            const container = this.closest('.button-group');
+            if (container) {
+                container.querySelectorAll('.ing-checkbox:checked').forEach(cb => {
+                    ingredientIds.push(cb.value);
+                });
+            }
+            addToBasket(itemId, ingredientIds);
         });
     });
 
@@ -140,6 +135,4 @@ document.addEventListener('DOMContentLoaded', () => {
             removeBasketItem(this.dataset.itemId);
         });
     });
-
 });
-
