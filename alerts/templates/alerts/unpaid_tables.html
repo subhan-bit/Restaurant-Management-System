@@ -1,11 +1,77 @@
-<h1>Unpaid Tables</h1>
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Unpaid Orders</title>
+  <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}">
+  <style>
+    body { margin: 0; padding: 0; font-family: sans-serif; }
+    .page-container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+    h1 { margin-bottom: 24px; }
+    .orders-table { width: 100%; border-collapse: collapse; }
+    .orders-table th,
+    .orders-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+    .orders-table th { background: #f5f5f5; font-weight: 600; }
+    .orders-table tr:last-child td { border-bottom: none; }
+    .badge-table { background: #d1ecf1; color: #0c5460; padding: 3px 8px; border-radius: 4px; font-size: 13px; }
+    .badge-pickup { background: #e2e3e5; color: #383d41; padding: 3px 8px; border-radius: 4px; font-size: 13px; }
+    .btn-pay { background: #28a745; color: #fff; border: none; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    .btn-pay:hover { background: #218838; }
+    .empty-msg { color: #666; padding: 20px 0; }
+    .back-link { display: inline-block; margin-bottom: 20px; color: #007bff; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <a href="{% url 'alerts:index' %}" class="back-link">← Back to Dashboard</a>
+    <h1>Unpaid Orders</h1>
 
-{% if tables %}
-<ul>
-    {% for table in tables %}
-        <li>Table {{ table }}</li>
-    {% endfor %}
-</ul>
-{% else %}
-<p>No unpaid tables right now.</p>
-{% endif %}
+    {% if unpaid_orders %}
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Service</th>
+          <th>Table</th>
+          <th>Status</th>
+          <th>Items</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in unpaid_orders %}
+        <tr>
+          <td>#{{ order.id }}</td>
+          <td>{{ order.name }}</td>
+          <td>
+            {% if order.service_type == "TABLE" %}
+              <span class="badge-table">Table Service</span>
+            {% else %}
+              <span class="badge-pickup">Pickup</span>
+            {% endif %}
+          </td>
+          <td>{{ order.table|default:"—" }}</td>
+          <td>{{ order.get_status_display }}</td>
+          <td>
+            {% for item in order.items.all %}
+              {{ item.menu_item.name }} x{{ item.quantity }}<br>
+            {% endfor %}
+          </td>
+          <td>
+            <form method="POST" action="{% url 'alerts:mark_order_paid' order.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn-pay">Mark as Paid</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-msg">No unpaid orders right now.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

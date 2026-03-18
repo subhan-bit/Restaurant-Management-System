@@ -63,18 +63,30 @@ def index(request):
         "waiter": waiter,
     })
 
+@login_required
 def unpaid_tables(request):
     """
-    Display tables that have orders served but not yet paid.
+    Display orders that have not yet been paid for.
     """
-
-    unpaid_orders = Order.objects.filter(status="SERVED")
-
-    tables = sorted(set(order.table for order in unpaid_orders))
+    unpaid_orders = Order.objects.filter(paid=False).exclude(
+        status__in=["CANCELLED"]
+    ).order_by("created_at")
 
     return render(request, "alerts/unpaid_tables.html", {
-        "tables": tables
+        "unpaid_orders": unpaid_orders,
     })
+
+
+@login_required
+def mark_order_paid(request, order_id):
+    """
+    Mark an order as paid.
+    """
+    if request.method == "POST":
+        order = get_object_or_404(Order, id=order_id)
+        order.paid = True
+        order.save()
+    return redirect("alerts:unpaid_tables")
 
 
 
