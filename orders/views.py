@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.http import JsonResponse
+from django.contrib.admin.views.decorators import staff_member_required
+from django.utils import timezone
 from menu.services.menu.basket import Basket
 from menu.models import MenuItem, Ingredient
 from .models import Order, OrderItem
-from alerts.models import Alert, WaiterCall
+from alerts.models import Alert, WaiterCall, Waiter, Table, TableAssignment
 
 
 def _mock_payment_approved(card_number, expiry_date, cvv, cardholder_name):
@@ -184,11 +185,34 @@ def track_order(request):
     })
 
 
+@staff_member_required
 def manager_dashboard(request):
-    """display manager dashboard with order status, table data, and service requests"""
+    """Unified manager dashboard: operations overview + employee/table management."""
 
-    # count orders by status
+    # --- table claim/release POST (for manager-waiters) ---
+    try:
+        current_waiter = Waiter.objects.get(user=request.user)
+    except Waiter.DoesNotExist:
+        current_waiter = None
 
+    if request.method == "POST" and current_waiter:
+        action = request.POST.get("action")
+        table_id = request.POST.get("table_id")
+        table = Table.objects.get(id=table_id)
+        if action == "claim" and table.current_waiter is None:
+            table.current_waiter = current_waiter
+            table.save()
+            if not TableAssignment.objects.filter(table=table, waiter=current_waiter, ended_at__isnull=True).exists():
+                TableAssignment.objects.create(table=table, waiter=current_waiter)
+        elif action == "release" and table.current_waiter == current_waiter:
+            TableAssignment.objects.filter(
+                table=table, waiter=current_waiter, ended_at__isnull=True
+            ).update(ended_at=timezone.now())
+            table.current_waiter = None
+            table.save()
+        return redirect("orders:manager_dashboard")
+
+    # --- order status counts ---
     status_counts = {
         'requested': Order.objects.filter(status='REQUESTED').count(),
         'preparing': Order.objects.filter(status='PREPARING').count(),
@@ -196,42 +220,57 @@ def manager_dashboard(request):
         'served': Order.objects.filter(status='SERVED').count(),
     }
 
-    # get active orders grouped by table
-
-    active_statuses = ['REQUESTED', 'PREPARING', 'READY']
-    active_orders = Order.objects.filter(status__in=active_statuses).order_by('table', 'created_at')
-
-    # group orders by table
-
-    table_data = {}
-
+    # --- active orders grouped by table ---
+    active_orders = Order.objects.filter(
+        status__in=['REQUESTED', 'PREPARING', 'READY']
+    ).order_by('table', 'created_at')
+    order_table_data = {}
     for order in active_orders:
-        table_key = order.table if order.table else 'pickup'
+        key = order.table if order.table else 'pickup'
+        order_table_data.setdefault(key, []).append(order)
+    total_active = sum(len(v) for v in order_table_data.values())
 
-        if table_key not in table_data:
-            table_data[table_key] = []
-
-        table_data[table_key].append(order)
-
-    total_active = sum(len(orders) for orders in table_data.values())
-
-    # count outstanding service requests
-
-    total_service_requests = Alert.objects.count()
-    total_service_requests += WaiterCall.objects.filter(is_resolved=False).count()
-
-    # get stock data
-
+    # --- service requests & stock ---
+    total_service_requests = Alert.objects.count() + WaiterCall.objects.filter(is_resolved=False).count()
     all_ingredients = Ingredient.objects.all().order_by('name')
     low_stock_items = [ing for ing in all_ingredients if ing.is_low_stock]
     total_low_stock = len(low_stock_items)
 
+    # --- waiter / employee data ---
+    waiter_data = []
+    for waiter in Waiter.objects.all():
+        tables = Table.objects.filter(current_waiter=waiter)
+        lifetime_tables = TableAssignment.objects.filter(waiter=waiter).values('table').distinct().count()
+        table_numbers = [str(t.number) for t in tables]
+        orders = Order.objects.filter(table__in=table_numbers)
+        total_revenue = sum(
+            sum(item.price * item.quantity for item in order.items.all())
+            for order in orders
+        )
+        waiter_data.append({
+            'username': waiter.user.username,
+            'tables_count': tables.count(),
+            'tables': table_numbers,
+            'total_revenue': round(total_revenue, 2),
+            'lifetime_tables': lifetime_tables,
+        })
+
+    # --- table state ---
+    assigned_tables = Table.objects.filter(current_waiter__isnull=False).select_related('current_waiter__user')
+    free_tables = Table.objects.filter(current_waiter__isnull=True)
+    my_tables = Table.objects.filter(current_waiter=current_waiter) if current_waiter else []
+
     return render(request, 'orders/manager_dashboard.html', {
         'status_counts': status_counts,
-        'table_data': table_data,
+        'order_table_data': order_table_data,
         'total_active': total_active,
         'total_service_requests': total_service_requests,
         'all_ingredients': all_ingredients,
         'low_stock_items': low_stock_items,
         'total_low_stock': total_low_stock,
+        'waiter_data': waiter_data,
+        'assigned_tables': assigned_tables,
+        'free_tables': free_tables,
+        'my_tables': my_tables,
+        'current_waiter': current_waiter,
     })

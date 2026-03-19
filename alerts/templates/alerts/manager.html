@@ -11,47 +11,149 @@
 </head>
 
 <body>
-    <div class="top-bar">
-      <div class="bar-contents">
-        <div class="left-section">
-          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
-        </div>
-        <div class="right-section">
-          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
-          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
-          <a class="bar-button" href="/admin/">ADMIN</a>
-          <a class="bar-button" href="{% url 'alerts:logout' %}">LOGOUT</a>
-        </div>
-      </div>
-    </div>
+    {% include 'shared/navbar.html' with show_logout=True %}
 
-    <div class="alert-container">
-        <h1>Manager Dashboard</h1>
+    <div class="dashboard">
 
-        <h2>Employee Overview</h2>
-        <div class="alert-box">
-            {% if waiter_data %}
-                {% for waiter in waiter_data %}
-                    <div class="single-alert">
-                        <p>
-                            <strong>{{ waiter.username }}</strong><br>
-                            Tables assigned: {{ waiter.tables_count }}
-                            {% if waiter.tables %}
-                                ({{ waiter.tables|join:", " }})
-                            {% endif %}
-                            <br>
-                            Total revenue: £{{ waiter.total_revenue }}<br>
-                            Lifetime tables served: {{ waiter.lifetime_tables }}
-                        </p>
+        <div class="dashboard-header">
+            <h1>Manager Dashboard</h1>
+            <p class="dashboard-subtitle">Logged in as <strong>{{ request.user.username }}</strong></p>
+        </div>
+
+        <!-- ── EMPLOYEE OVERVIEW ─────────────────────────────────── -->
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">👤 Employee Overview</span>
+                <span class="badge badge-blue">{{ waiter_data|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if waiter_data %}
+                    <div class="item-list">
+                        {% for waiter in waiter_data %}
+                            <div class="list-item list-item--readonly">
+                                <div class="item-info">
+                                    <span class="item-main"><strong>{{ waiter.username }}</strong></span>
+                                    <span class="item-meta">
+                                        Tables: {{ waiter.tables_count }}
+                                        {% if waiter.tables %}({{ waiter.tables|join:", " }}){% endif %}
+                                        &nbsp;·&nbsp; Lifetime served: {{ waiter.lifetime_tables }}
+                                    </span>
+                                </div>
+                                <span class="tag tag-blue">£{{ waiter.total_revenue }}</span>
+                            </div>
+                        {% endfor %}
                     </div>
-                {% endfor %}
-            {% else %}
-                <p>No waiters found.</p>
-            {% endif %}
-        </div>
+                {% else %}
+                    <p class="empty-msg">No waiters found.</p>
+                {% endif %}
+            </div>
+        </section>
 
-        <br>
-        <a href="/" class="button">Home</a>
+        <!-- ── TABLE MANAGEMENT ──────────────────────────────────── -->
+        {% if current_waiter %}
+        <div class="two-col">
+
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-title">🪑 My Tables</span>
+                    <span class="badge badge-blue">{{ my_tables|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if my_tables %}
+                        <div class="item-list">
+                            {% for table in my_tables %}
+                                <div class="list-item">
+                                    <span class="item-main">Table {{ table.number }}</span>
+                                    <form method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="release">
+                                        <input type="hidden" name="table_id" value="{{ table.id }}">
+                                        <button type="submit" class="btn btn-outline">Release</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="empty-msg">No tables assigned to you.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-title">☑️ Available Tables</span>
+                    <span class="badge badge-green">{{ free_tables|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if free_tables %}
+                        <div class="item-list">
+                            {% for table in free_tables %}
+                                <div class="list-item">
+                                    <span class="item-main">Table {{ table.number }}</span>
+                                    <form method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="claim">
+                                        <input type="hidden" name="table_id" value="{{ table.id }}">
+                                        <button type="submit" class="btn btn-blue">Claim</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="empty-msg">No free tables available.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+        </div>
+        {% endif %}
+
+        <!-- ── ALL TABLE ASSIGNMENTS ──────────────────────────────── -->
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">📋 All Table Assignments</span>
+                <span class="badge badge-blue">{{ assigned_tables|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if assigned_tables %}
+                    <div class="item-list">
+                        {% for table in assigned_tables %}
+                            <div class="list-item list-item--readonly">
+                                <span class="item-main">Table {{ table.number }}</span>
+                                <span class="tag tag-grey">{{ table.current_waiter.user.username }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-msg">No tables currently assigned.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- ── FREE TABLES ────────────────────────────────────────── -->
+        {% if not current_waiter %}
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">☑️ Free Tables</span>
+                <span class="badge badge-green">{{ free_tables|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if free_tables %}
+                    <div class="item-list">
+                        {% for table in free_tables %}
+                            <div class="list-item list-item--readonly">
+                                <span class="item-main">Table {{ table.number }}</span>
+                                <span class="tag tag-green">Free</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-msg">No free tables.</p>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
     </div>
 
 </body>
