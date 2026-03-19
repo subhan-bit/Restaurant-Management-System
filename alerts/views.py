@@ -34,6 +34,13 @@ def index(request):
                 table.current_waiter = None
                 table.save()
 
+        elif action == "help_request" and waiter:
+            table_id = request.POST.get("table_id")
+            table = get_object_or_404(Table, id=table_id)
+            # Only allow the waiter who owns the table to request help for it
+            if table.current_waiter == waiter:
+                WaiterCall.objects.create(table_number=table.number)
+
         else:
             alert_type = request.POST.get("alert_type")
             alert_id = request.POST.get("alert_id")
@@ -47,6 +54,7 @@ def index(request):
                 alert = WaiterCall.objects.get(id=alert_id)
                 alert.is_resolved = True
                 alert.save()
+
         return redirect("alerts:index")
 
     order_alerts = Alert.objects.all()

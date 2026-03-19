@@ -60,6 +60,35 @@
             </div>
         </section>
 
+        <!-- ── MY TABLES ─────────────────────────────────────────── -->
+        {% if waiter %}
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">🪑 My Tables</span>
+                <span class="badge badge-blue">{{ my_tables|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if my_tables %}
+                    <div class="item-list">
+                        {% for table in my_tables %}
+                            <div class="list-item">
+                                <span class="item-main">Table {{ table.number }}</span>
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="help_request">
+                                    <input type="hidden" name="table_id" value="{{ table.id }}">
+                                    <button type="submit" class="btn btn-outline">🆘 Request Help</button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-msg">You have no tables assigned.</p>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
         <!-- ── UNPAID ORDERS ─────────────────────────────────────── -->
         <section class="card">
             <div class="card-header">
