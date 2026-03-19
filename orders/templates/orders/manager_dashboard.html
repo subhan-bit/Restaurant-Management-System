@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Manager Dashboard - Oaxaca</title>
+
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'alerts/alerts.css' %}"/>
+  <link rel="stylesheet" href="{% static 'shared/navbar.css' %}"/>
+  <style>
+    /* manager dashboard specific styles */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      text-transform: uppercase;
+      color: #555;
+    }
+
+    .stat-card .count {
+      font-size: 2.2rem;
+      font-weight: 700;
+    }
+
+    .stat-requested { border-left: 4px solid #3b82f6; }
+    .stat-preparing { border-left: 4px solid #f59e0b; }
+    .stat-ready { border-left: 4px solid #22c55e; }
+    .stat-served { border-left: 4px solid #6b7280; }
+    .stat-service { border-left: 4px solid #c0392b; }
+    .stat-stock { border-left: 4px solid #8b5cf6; }
+
+    .stat-card a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .stat-card a:hover {
+      text-decoration: underline;
+    }
+
+    .stock-ok { color: #22c55e; }
+    .stock-low { color: #c0392b; }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="top-bar">
+    <div class="bar-contents">
+      <div class="left-section">
+        <a class="bar-oaxaca-button" href="/">Oaxaca</a>
+      </div>
+      <div class="right-section">
+        <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
+        <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
+        <a class="bar-button" href="{% url 'orders:track_order' %}">TRACK ORDER</a>
+        <a class="bar-button" href="{% url 'orders:manager_dashboard' %}">DASHBOARD</a>
+        <a class="bar-button" href="/admin/">ADMIN</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <h1>Manager Dashboard</h1>
+      <p class="dashboard-subtitle">Real-time overview of restaurant operations</p>
+    </div>
+
+    <!-- status cards -->
+    <div class="stats-grid">
+      <div class="stat-card stat-requested">
+        <h3>Requested</h3>
+        <div class="count">{{ status_counts.requested }}</div>
+      </div>
+
+      <div class="stat-card stat-preparing">
+        <h3>Preparing</h3>
+        <div class="count">{{ status_counts.preparing }}</div>
+      </div>
+
+      <div class="stat-card stat-ready">
+        <h3>Ready</h3>
+        <div class="count">{{ status_counts.ready }}</div>
+      </div>
+
+      <div class="stat-card stat-served">
+        <h3>Served</h3>
+        <div class="count">{{ status_counts.served }}</div>
+      </div>
+
+      <div class="stat-card stat-service">
+        <a href="{% url 'alerts:index' %}">
+          <h3>Service Requests</h3>
+          <div class="count">{{ total_service_requests }}</div>
+        </a>
+      </div>
+
+      <div class="stat-card stat-stock">
+        <h3>Low Stock Items</h3>
+        <div class="count {% if total_low_stock > 0 %}stock-low{% else %}stock-ok{% endif %}">{{ total_low_stock }}</div>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <!-- active orders by table -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">📋 Active Orders</span>
+          <span class="badge badge-blue">{{ total_active }}</span>
+        </div>
+        <div class="card-body">
+          {% if table_data %}
+            <div class="item-list">
+              {% for table, orders in table_data.items %}
+                <div class="list-item list-item--readonly">
+                  <div class="item-info">
+                    <span class="item-main">
+                      {% if table == 'pickup' %}Pickup Orders{% else %}Table {{ table }}{% endif %}
+                    </span>
+                    <span class="item-meta">{{ orders|length }} order{{ orders|length|pluralize }}</span>
+                  </div>
+                  <span class="badge badge-blue">{{ orders|length }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="empty-msg">No active orders at the moment.</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- stock levels -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">📦 Stock Levels</span>
+          <span class="badge {% if total_low_stock > 0 %}badge-red{% else %}badge-green{% endif %}">
+            {{ total_low_stock }} low
+          </span>
+        </div>
+        <div class="card-body">
+          {% if all_ingredients %}
+            <div class="item-list">
+              {% for ing in all_ingredients %}
+                <div class="list-item list-item--readonly">
+                  <div class="item-info">
+                    <span class="item-main">{{ ing.name }}</span>
+                    <span class="item-meta">Threshold: {{ ing.low_stock_threshold }}</span>
+                  </div>
+                  <span class="badge {% if ing.is_low_stock %}badge-red{% else %}badge-green{% endif %}">
+                    {{ ing.stock_quantity }}
+                  </span>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="empty-msg">No ingredients configured.</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- low stock alerts -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">⚠️ Low Stock Alerts</span>
+          <span class="badge badge-red">{{ total_low_stock }}</span>
+        </div>
+        <div class="card-body">
+          {% if low_stock_items %}
+            <div class="item-list">
+              {% for ing in low_stock_items %}
+                <div class="list-item">
+                  <div class="item-info">
+                    <span class="item-main">{{ ing.name }}</span>
+                    <span class="item-meta">Only {{ ing.stock_quantity }} left (min: {{ ing.low_stock_threshold }})</span>
+                  </div>
+                  <a href="/admin/menu/ingredient/{{ ing.id }}/change/" class="btn btn-outline">Restock</a>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="empty-msg">All items are well stocked.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+
+</html>

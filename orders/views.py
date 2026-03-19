@@ -3,8 +3,9 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.http import JsonResponse
 from menu.services.menu.basket import Basket
-from menu.models import MenuItem
+from menu.models import MenuItem, Ingredient
 from .models import Order, OrderItem
+from alerts.models import Alert, WaiterCall
 
 
 def _mock_payment_approved(card_number, expiry_date, cvv, cardholder_name):
@@ -181,4 +182,56 @@ def track_order(request):
         'searched': searched,
         'auto_refresh': auto_refresh,
     })
-    
+
+
+def manager_dashboard(request):
+    """display manager dashboard with order status, table data, and service requests"""
+
+    # count orders by status
+
+    status_counts = {
+        'requested': Order.objects.filter(status='REQUESTED').count(),
+        'preparing': Order.objects.filter(status='PREPARING').count(),
+        'ready': Order.objects.filter(status='READY').count(),
+        'served': Order.objects.filter(status='SERVED').count(),
+    }
+
+    # get active orders grouped by table
+
+    active_statuses = ['REQUESTED', 'PREPARING', 'READY']
+    active_orders = Order.objects.filter(status__in=active_statuses).order_by('table', 'created_at')
+
+    # group orders by table
+
+    table_data = {}
+
+    for order in active_orders:
+        table_key = order.table if order.table else 'pickup'
+
+        if table_key not in table_data:
+            table_data[table_key] = []
+
+        table_data[table_key].append(order)
+
+    total_active = sum(len(orders) for orders in table_data.values())
+
+    # count outstanding service requests
+
+    total_service_requests = Alert.objects.count()
+    total_service_requests += WaiterCall.objects.filter(is_resolved=False).count()
+
+    # get stock data
+
+    all_ingredients = Ingredient.objects.all().order_by('name')
+    low_stock_items = [ing for ing in all_ingredients if ing.is_low_stock]
+    total_low_stock = len(low_stock_items)
+
+    return render(request, 'orders/manager_dashboard.html', {
+        'status_counts': status_counts,
+        'table_data': table_data,
+        'total_active': total_active,
+        'total_service_requests': total_service_requests,
+        'all_ingredients': all_ingredients,
+        'low_stock_items': low_stock_items,
+        'total_low_stock': total_low_stock,
+    })
