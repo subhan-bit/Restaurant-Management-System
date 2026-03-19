@@ -2,7 +2,10 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-
+from django.contrib.admin.views.decorators import staff_member_required
+from django.utils import timezone
+from .models import Waiter, Table, TableAssignment
+from orders.models import Order
 
 def restaurant_login(request):
     if request.method == "POST":
@@ -25,6 +28,6 @@ def restaurant_logout(request):
     return redirect("alerts:login")
 
 
-@login_required
-def dashboard(request):
-    return render(request, "alerts/inhdex.html")
+@staff_member_required
+def manager_dashboard(request):
+    return redirect("orders:manager_dashboard")

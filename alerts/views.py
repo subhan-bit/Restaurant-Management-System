@@ -1,9 +1,10 @@
 import json
 from django.http import JsonResponse
-from alerts.models import Alert, Table, Waiter, WaiterCall
+from alerts.models import Alert, Table, Waiter, WaiterCall, TableAssignment
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from orders.models import Order
+from django.utils import timezone
 
 
 @login_required
@@ -20,11 +21,16 @@ def index(request):
             if table.current_waiter is None:
                 table.current_waiter = waiter
                 table.save()
+                if not TableAssignment.objects.filter(table=table, waiter=waiter, ended_at__isnull=True).exists():
+                    TableAssignment.objects.create(table=table, waiter=waiter)
 
         elif action == "release":
             table_id = request.POST.get("table_id")
             table = Table.objects.get(id=table_id)
             if table.current_waiter == waiter:
+                TableAssignment.objects.filter(
+                    table=table, waiter=waiter, ended_at__isnull=True
+                ).update(ended_at=timezone.now())
                 table.current_waiter = None
                 table.save()
 
@@ -41,7 +47,6 @@ def index(request):
                 alert = WaiterCall.objects.get(id=alert_id)
                 alert.is_resolved = True
                 alert.save()
-
         return redirect("alerts:index")
 
     order_alerts = Alert.objects.all()

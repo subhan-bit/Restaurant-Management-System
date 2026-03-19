@@ -11,7 +11,7 @@
 </head>
 
 <body>
-        {% include 'shared/navbar.html' with show_logout=True show_chatbot=True %}
+                {% include 'shared/navbar.html' with show_logout=True show_chatbot=True %}
 
     <div class="dashboard">
 
@@ -117,88 +117,6 @@
             </div>
         </section>
 
-        <!-- ── TABLE MANAGEMENT (waiters only) ──────────────────── -->
-        {% if waiter %}
-
-        <div class="two-col">
-
-            <section class="card">
-                <div class="card-header">
-                    <span class="card-title">🪑 My Tables</span>
-                    <span class="badge badge-blue">{{ my_tables|length }}</span>
-                </div>
-                <div class="card-body">
-                    {% if my_tables %}
-                        <div class="item-list">
-                            {% for table in my_tables %}
-                                <div class="list-item">
-                                    <span class="item-main">Table {{ table.number }}</span>
-                                    <form method="POST">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="action" value="release">
-                                        <input type="hidden" name="table_id" value="{{ table.id }}">
-                                        <button type="submit" class="btn btn-outline">Release</button>
-                                    </form>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <p class="empty-msg">No tables assigned to you.</p>
-                    {% endif %}
-                </div>
-            </section>
-
-            <section class="card">
-                <div class="card-header">
-                    <span class="card-title">☑️ Available Tables</span>
-                    <span class="badge badge-green">{{ free_tables|length }}</span>
-                </div>
-                <div class="card-body">
-                    {% if free_tables %}
-                        <div class="item-list">
-                            {% for table in free_tables %}
-                                <div class="list-item">
-                                    <span class="item-main">Table {{ table.number }}</span>
-                                    <form method="POST">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="action" value="claim">
-                                        <input type="hidden" name="table_id" value="{{ table.id }}">
-                                        <button type="submit" class="btn btn-blue">Claim</button>
-                                    </form>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <p class="empty-msg">No free tables available.</p>
-                    {% endif %}
-                </div>
-            </section>
-
-        </div>
-
-        <section class="card">
-            <div class="card-header">
-                <span class="card-title">📋 All Table Assignments</span>
-            </div>
-            <div class="card-body">
-                {% if assigned_tables %}
-                    <div class="item-list">
-                        {% for table in assigned_tables %}
-                            <div class="list-item list-item--readonly">
-                                <span class="item-main">Table {{ table.number }}</span>
-                                <span class="tag tag-grey">{{ table.current_waiter.user.username }}</span>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="empty-msg">No tables currently assigned.</p>
-                {% endif %}
-            </div>
-        </section>
-
-        {% else %}
-        <p class="not-waiter-msg">You are not registered as a waiter.</p>
-        {% endif %}
 
     </div>
 

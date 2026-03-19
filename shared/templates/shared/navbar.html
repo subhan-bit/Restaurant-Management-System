@@ -13,7 +13,7 @@
       {% if show_track_order != False %}
       <a class="bar-button" href="{% url 'orders:track_order' %}">TRACK ORDER</a>
       {% endif %}
-      {% if show_manager != False %}
+      {% if show_manager != False and request.user.is_superuser %}
       <a class="bar-button" href="{% url 'orders:manager_dashboard' %}">MANAGER</a>
       {% endif %}
       {% if show_chatbot == True %}
