@@ -219,7 +219,7 @@
       <div class="track-cta">
         <h3>Track Your Order</h3>
         <p>Watch your order progress in real-time</p>
-        <a href="{% url 'orders:track_order'%}" class="btn-track">
+        <a href="{% url 'orders:track_order' %}?name={{ order.name }}&table={{ order.table|default:'' }}" class="btn-track">          
           Track Order #{{ order.id }}
         </a>
       </div>
