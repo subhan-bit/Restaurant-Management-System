@@ -13,6 +13,23 @@ class Ingredient(models.Model):
         help_text="Price added to the item if this ingredient is selected as an extra."
     )
 
+    # stock tracking fields
+
+    stock_quantity = models.PositiveIntegerField(
+        default=0,
+        help_text="current quantity in stock"
+    )
+    low_stock_threshold = models.PositiveIntegerField(
+        default=10,
+        help_text="alert when stock falls below this level"
+    )
+
+    @property
+    def is_low_stock(self):
+        """check if stock is below threshold"""
+
+        return self.stock_quantity < self.low_stock_threshold
+
     def __str__(self):
         return f"{self.name} (+£{self.extra_price})"
 
