@@ -1,0 +1,30 @@
+<div class="top-bar">
+  <div class="bar-contents">
+    <div class="left-section">
+      <a class="bar-oaxaca-button" href="/">Oaxaca</a>
+    </div>
+    <div class="right-section">
+      {% if show_menu != False %}
+      <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
+      {% endif %}
+      {% if show_alerts != False %}
+      <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
+      {% endif %}
+      {% if show_track_order != False %}
+      <a class="bar-button" href="{% url 'orders:track_order' %}">TRACK ORDER</a>
+      {% endif %}
+      {% if show_manager != False and request.user.is_superuser %}
+      <a class="bar-button" href="{% url 'orders:manager_dashboard' %}">MANAGER</a>
+      {% endif %}
+      {% if show_chatbot == True %}
+      <a class="bar-button" href="{% url 'chatbot' %}">CHAT WITH US</a>
+      {% endif %}
+      {% if show_admin != False %}
+      <a class="bar-button" href="/admin/">ADMIN</a>
+      {% endif %}
+      {% if show_logout == True %}
+      <a class="bar-button" href="{% url 'alerts:logout' %}">LOGOUT</a>
+      {% endif %}
+    </div>
+  </div>
+</div>

@@ -8,50 +8,51 @@
   </head>
 
   <body>
-    <div class="top-bar">
-      <div class="bar-contents">
-        <div class="left-section">
-          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
-        </div>
-        <div class="right-section">
-          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
-          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
-          <a class="bar-button" href="{% url 'orders:track_order'%}">TRACK ORDER</a>
-          <a class="bar-button" href="/admin/">ADMIN</a>
-        </div>
-      </div>
-    </div>
+    {% include 'shared/navbar.html' with show_chatbot=True %}
     <div class="filters-box">
       <form class="filters-container" method="get">
-        <div class="filter-div">
-          <input class="filter-input" type="text" name="q" placeholder="Search name..."
-             value="{{ filters.q|default_if_none:'' }}" />
+        <div class="filter-row">
+          <div class="filter-field">
+            <label class="filter-label" for="filter-q">Search</label>
+            <input class="filter-input" id="filter-q" type="text" name="q" placeholder="Name..."
+               value="{{ filters.q|default_if_none:'' }}" />
+          </div>
 
-          <input type="text" name="allergen" placeholder="Allergen (e.g. gluten)"
-             value="{{ filters.allergen|default_if_none:'' }}" />
-        </div>
+          <div class="filter-field">
+            <label class="filter-label" for="filter-allergen">Allergen</label>
+            <input class="filter-input" id="filter-allergen" type="text" name="allergen" placeholder="e.g. gluten"
+               value="{{ filters.allergen|default_if_none:'' }}" />
+          </div>
 
-        <div class="filter-div">
-          <input class="filter-input" type="number" name="max_calories" placeholder="Max calories"
-             value="{{ filters.max_calories|default_if_none:'' }}" min="0" />
+          <div class="filter-field">
+            <label class="filter-label" for="filter-calories">Max Calories</label>
+            <input class="filter-input" id="filter-calories" type="number" name="max_calories" placeholder="e.g. 600"
+               value="{{ filters.max_calories|default_if_none:'' }}" min="0" />
+          </div>
 
-          <input type="text" name="max_price" placeholder="Max price (e.g. 9.99)"
-             value="{{ filters.max_price|default_if_none:'' }}" />
-        </div>
+          <div class="filter-field">
+            <label class="filter-label" for="filter-price">Max Price (£)</label>
+            <input class="filter-input" id="filter-price" type="text" name="max_price" placeholder="e.g. 9.99"
+               value="{{ filters.max_price|default_if_none:'' }}" />
+          </div>
 
-        <div class="filter-div">
-          <label class="filters-checkbox">
-            <input type="checkbox" name="vegan" value="1" {% if filters.vegan == "1" %}checked{% endif %}/>
-            Vegan
-          </label>
+          <div class="filter-field filter-field--checkboxes">
+            <label class="filter-label">Dietary</label>
+            <label class="filters-checkbox">
+              <input type="checkbox" name="vegan" value="1" {% if filters.vegan == "1" %}checked{% endif %}/>
+              Vegan
+            </label>
+            <label class="filters-checkbox">
+              <input type="checkbox" name="vegetarian" value="1" {% if filters.vegetarian == "1" %}checked{% endif %}/>
+              Vegetarian
+            </label>
+          </div>
 
-          <label class="filters-checkbox">
-            <input type="checkbox" name="vegetarian" value="1" {% if filters.vegetarian == "1" %}checked{% endif %}/>
-            Vegetarian
-          </label>
-
-          <button class="apply-button" type="submit">Apply</button>
-          <a class="clear-button" href="?" style="align-self:center;">Clear</a>
+          <div class="filter-field filter-field--actions">
+            <button class="apply-button" type="submit">Apply</button>
+            <a class="clear-button" href="?">Clear</a>
+            <a href="{% url 'chatbot' %}" class="apply-button" style="display:inline-block; text-decoration:none;">Need help</a>
+          </div>
         </div>
       </form>
     </div>
@@ -99,7 +100,18 @@
                   </p>
 
                   <div class="button-group">
-                    <!-- ✅ FIXED (no inline JS) -->
+                    {% if item.customizable_ingredients.all %}
+                      <div class="custom-checks" style="text-align: left; margin-bottom: 10px;">
+                        <p style="font-size: 0.8em; font-weight: bold; margin: 0;">Extras:</p>
+                        {% for ing in item.customizable_ingredients.all %}
+                          <label style="display: block; font-size: 0.8em;">
+                            <input type="checkbox" class="ing-checkbox" data-item-id="{{ item.id }}" value="{{ ing.id }}">
+                            {{ ing.name }} (+£{{ ing.extra_price }})
+                          </label>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                    
                     <button class="add-basket-button" data-item-id="{{ item.id }}" type="button">Add to Basket</button>
                   </div>
                 </div>
@@ -112,56 +124,58 @@
       <p>No menu items available right now.</p>
     {% endif %}
 
-    <!-- ========================= -->
-    <!-- Basket Sidebar -->
-    <!-- ========================= -->
-
     <div class="basket-sidebar">
-      <h3>Your Basket</h3>
+  <h3>Your Basket</h3>
 
-      {% if basket_items %}
-        <div class="basket-items">
-          {% for item in basket_items %}
-            <div class="basket-item">
-              <div class="item-details">
-                <span class="item-name">{{ item.menu_item.name }}</span>
-                <span class="item-quantity">x{{ item.quantity }}</span>
-
-                {% if item.menu_item.allergies %}
-                  <div class="allergy-warning">⚠️ Allergens: {{ item.menu_item.allergies }}</div>
-                {% else %}
-                  <div class="allergy-warning">✅ No major allergens listed</div>
-                {% endif %}
+  {% if basket_items %}
+    <div class="basket-items">
+      {% for item in basket_items %}
+        <div class="basket-item">
+          <div class="item-details">
+            <span class="item-name">{{ item.menu_item.name }}</span>
+            
+            {% if item.ingredients %}
+              <div style="font-size: 0.75em; color: #2196F3; margin-bottom: 4px; font-weight: bold;">
+                + {% for ing in item.ingredients %}{{ ing.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
               </div>
+            {% endif %}
 
-              <div class="item-price">
-                <span class="subtotal">£{{ item.subtotal|floatformat:2 }}</span>
-              </div>
+            <span class="item-quantity">x{{ item.quantity }}</span>
 
-              <div class="item-actions">
-                <button class="btn-decrease" data-item-id="{{ item.menu_item.id }}" type="button">-</button>
-                <button class="btn-increase" data-item-id="{{ item.menu_item.id }}" type="button">+</button>
-                <button class="btn-remove" data-item-id="{{ item.menu_item.id }}" type="button">×</button>
-              </div>
-            </div>
-          {% endfor %}
+            {% if item.menu_item.allergies %}
+              <div class="allergy-warning">⚠️ Allergens: {{ item.menu_item.allergies }}</div>
+            {% else %}
+              <div class="allergy-warning">✅ No major allergens listed</div>
+            {% endif %}
+          </div>
+
+          <div class="item-price">
+            <span class="subtotal">£{{ item.subtotal|floatformat:2 }}</span>
+          </div>
+
+          <div class="item-actions">
+            <button class="btn-decrease" data-item-id="{{ item.unique_key }}" type="button">-</button>
+            <button class="btn-increase" data-item-id="{{ item.unique_key }}" type="button">+</button>
+            <button class="btn-remove" data-item-id="{{ item.unique_key }}" type="button">×</button>
+          </div>
         </div>
-
-        <div class="basket-total">
-          <strong>Total:</strong>
-          <span class="total-price">£{{ basket_total|floatformat:2 }}</span>
-        </div>
-
-        <a href="{% url 'orders:checkout' %}" class="btn-checkout">Proceed to Checkout</a>
-      {% else %}
-        <div class="empty-basket">
-          <p>Your basket is empty</p>
-          <p class="help-text">Add items from the menu to get started!</p>
-        </div>
-      {% endif %}
+      {% endfor %}
     </div>
 
-    <!-- External JavaScript -->
+    <div class="basket-total">
+      <strong>Total:</strong>
+      <span class="total-price">£{{ basket_total|floatformat:2 }}</span>
+    </div>
+
+    <a href="{% url 'orders:checkout' %}" class="btn-checkout">Proceed to Checkout</a>
+  {% else %}
+    <div class="empty-basket">
+      <p>Your basket is empty</p>
+      <p class="help-text">Add items from the menu to get started!</p>
+    </div>
+  {% endif %}
+</div>
+
     <script src="{% static 'menu/js/basket.js' %}"></script>
   </body>
 </html>

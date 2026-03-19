@@ -10,7 +10,7 @@
             margin: 0;
             padding: 20px;
             background-color: #f5f5f5;
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
         }
         .container {
             max-width: 600px;
@@ -139,19 +139,7 @@
     </style>
 </head>
 <body>
-    <div class="top-bar">
-      <div class="bar-contents">
-        <div class="left-section">
-          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
-        </div>
-        <div class="right-section">
-          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
-          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
-          <a class="bar-button" href="{% url 'orders:track_order'%}">TRACK ORDER</a>
-          <a class="bar-button" href="/admin/">ADMIN</a>
-        </div>
-      </div>
-    </div>
+        {% include 'shared/navbar.html' with show_chatbot=True %}
     
     <div class="container">
         <div class="customer-select">

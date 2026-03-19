@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'alerts',
     'menu',
     'orders',
+    'chatbot',
 ]
 
 MIDDLEWARE = [

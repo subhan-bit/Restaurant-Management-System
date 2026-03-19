@@ -5,25 +5,12 @@
     {% load static %}
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
     <link rel="stylesheet" href="{% static 'main/homestyles.css' %}" />
     <link rel="stylesheet" href="{% static 'shared/navbar.css' %}" />
   </head>
 
   <body>
-    <div class="top-bar">
-      <div class="bar-contents">
-        <div class="left-section">
-          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
-        </div>
-        <div class="right-section">
-          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
-          <a class="bar-button" href="{% url 'alerts:index' %}">ALERTS</a>
-          <a class="bar-button" href="{% url 'orders:track_order'%}">TRACK ORDER</a>
-          <a class="bar-button" href="/admin/">ADMIN</a>
-        </div>
-      </div>
-    </div>
+    {% include 'shared/navbar.html' with show_chatbot=True %}
 
     <div class="background-image-wrapper">
       <img class="background-image" src="{% static 'main/images/home-image.avif' %}">

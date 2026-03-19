@@ -11,17 +11,7 @@
 </head>
 
 <body>
-    <div class="top-bar">
-      <div class="bar-contents">
-        <div class="left-section">
-          <a class="bar-oaxaca-button" href="/">Oaxaca</a>
-        </div>
-        <div class="right-section">
-          <a class="bar-button" href="{% url 'menu:menu_full' %}">MENU</a>
-          <a class="bar-button" href="/admin/">ADMIN</a>
-        </div>
-      </div>
-    </div>
+    {% include 'shared/navbar.html' with show_alerts=False show_track_order=False show_manager=False %}
     <div class="page-wrapper">
     <div class="alert-container">
         <h1>Staff Login</h1>

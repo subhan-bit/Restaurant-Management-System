@@ -79,27 +79,40 @@ def menu_full(request):
 
 @require_http_methods(["POST"])
 def add_to_basket(request, item_id):
-    basket = Basket(request)
-    basket.add(item_id)
+    try:
+        # Read the ingredient_ids from the JSON body sent by basket.js
+        data = json.loads(request.body)
+        ingredient_ids = data.get("ingredient_ids", [])
+        
+        basket = Basket(request)
+        # Pass the ingredient list to the basket service
+        basket.add(item_id, qty=1, ingredient_ids=ingredient_ids)
 
-    return JsonResponse({"success": True})
+        return JsonResponse({"success": True})
+    except Exception as e:
+        # Returns the specific error to the frontend for debugging
+        return JsonResponse({"success": False, "message": str(e)}, status=400)
 
 
 @require_http_methods(["POST"])
 def update_basket(request):
-    data = json.loads(request.body)
-
-    basket = Basket(request)
-    basket.update(data["item_id"], data["action"])
-
-    return JsonResponse({"success": True})
+    try:
+        data = json.loads(request.body)
+        basket = Basket(request)
+        # Note: data["item_id"] now carries the unique_key string
+        basket.update(data["item_id"], data["action"])
+        return JsonResponse({"success": True})
+    except Exception as e:
+        return JsonResponse({"success": False, "message": str(e)}, status=400)
 
 
 @require_http_methods(["POST"])
 def remove_from_basket(request):
-    data = json.loads(request.body)
-
-    basket = Basket(request)
-    basket.remove(data["item_id"])
-
-    return JsonResponse({"success": True})
+    try:
+        data = json.loads(request.body)
+        basket = Basket(request)
+        # Note: data["item_id"] now carries the unique_key string
+        basket.remove(data["item_id"])
+        return JsonResponse({"success": True})
+    except Exception as e:
+        return JsonResponse({"success": False, "message": str(e)}, status=400)
