@@ -83,6 +83,7 @@
                     <p class="item-vegan">🌱 Vegan</p>
                   {% elif item.is_vegetarian %}
                     <p class="item-vegetarian">🥗 Vegetarian</p>
+                  {% else %}
                   {% endif %}
 
                   {% if item.allergies %}
@@ -99,7 +100,7 @@
                     {% endif %}
                   </p>
 
-                  <div class="button-group">
+                  <div class="button-group" style="display: flex; justify-content: center; align-items: center;">
                     {% if item.customizable_ingredients.all %}
                       <div class="custom-checks" style="text-align: left; margin-bottom: 10px;">
                         <p style="font-size: 0.8em; font-weight: bold; margin: 0;">Extras:</p>

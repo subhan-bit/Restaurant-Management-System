@@ -14,6 +14,7 @@
 }
 
 .menu-grid {
+    align-items: stretch;
     display: grid;
     column-gap: 10px;
     row-gap: 30px;
@@ -30,6 +31,11 @@
     border-width: 0px;
     border-style: solid;
     box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.202);
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 300px; /* adjust as needed for your design */
+    max-height: 700px;
 }
 
 .item-title {
@@ -47,7 +53,7 @@
 
 .image-section {
     margin-bottom: 20px;
-    height: 275px;
+    height: 600px;
     background-color: gray;
     border-radius: 4px;
     overflow: hidden;
@@ -71,17 +77,17 @@
 .info-section {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    flex: 1 1 auto;
     padding-left: 15px;
     padding-right: 15px;
     padding-bottom: 10px;
-    height: calc(100% - 305px);
+    height: 100%;
 }
 
 .order-wrapper {
     display: flex;
-    justify-content: flex-end;
     flex-direction: column;
+    margin-top: auto;
 }
 
 .order-button {
