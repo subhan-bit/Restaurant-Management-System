@@ -22,6 +22,7 @@ class ExistingOrderItemInline(admin.TabularInline):
     """Show existing order items (read-only)"""
     model = OrderItem
     extra = 0
+    max_num = 0
     fields = ("menu_item", "quantity", "price", "status_display")
     readonly_fields = ("menu_item", "quantity", "price", "status_display")
     can_delete = False
@@ -80,7 +81,7 @@ class OrderAdmin(admin.ModelAdmin):
 
     def get_inline_instances(self, request, obj=None):
         # Only show add items inline if order is not SERVED or CANCELLED
-        if obj and obj.status in ['SERVED', 'CANCELLED']:
+        if obj and (obj.status in ['SERVED', 'CANCELLED'] or obj.paid):
             # Only show existing items (read-only)
             return [inline(self.model, self.admin_site) for inline in [ExistingOrderItemInline]]
         return super().get_inline_instances(request, obj)
@@ -103,7 +104,13 @@ class OrderAdmin(admin.ModelAdmin):
     def save_formset(self, request, form, formset, change):
         """Save the formset and ensure price is set for new items."""
         instances = formset.save(commit=False)
-        
+
+        # Safety net: block adding items to a paid order
+        order = form.instance
+        if order.paid:
+            self.message_user(request, "Cannot add items to an already paid order.", level='error')
+            return
+
         for instance in instances:
             # Auto-set price from menu item if not set
             if not instance.price and instance.menu_item:
