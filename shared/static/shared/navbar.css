@@ -1,21 +1,24 @@
 .top-bar {
-    background-color: rgb(26, 177, 236);
+    background: linear-gradient(135deg, rgb(26, 177, 236), rgb(21, 136, 182));
     color: white;
     position: fixed;
     top: 0px;
     left: 0px;
     right: 0px;
-    height: 60px;
-    border-bottom-style: solid;
-    border-bottom-color: darkslategrey;
-    border-bottom-width: 5px;
+    height: 70px;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
     z-index: 100;
 }
 
 a {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Poppins", Arial, Helvetica, sans-serif;
     text-decoration: none;
     color: white;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: #ffe082;
 }
 
 .left-section {
@@ -43,6 +46,11 @@ a {
 }
 
 .bar-button {
-    margin-left: 40px;
-    font-weight: bold;
+    margin-left: 45px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.bar-button:hover {
+    color: #ffe082;
 }
