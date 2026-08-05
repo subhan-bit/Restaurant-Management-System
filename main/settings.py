@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'menu',
     'orders',
     'chatbot',
+    'crm',   # now safe — folder exists
+    'pos',   # now safe — folder exists
 ]
 
 MIDDLEWARE = [

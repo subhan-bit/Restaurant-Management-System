@@ -1,0 +1,9 @@
+from django.urls import path
+from . import views
+
+app_name = 'crm'
+urlpatterns = [
+    path('', views.customer_list, name='customer_list'),
+    path('new/', views.customer_create, name='customer_create'),
+    path('<int:customer_id>/', views.customer_detail, name='customer_detail'),
+]

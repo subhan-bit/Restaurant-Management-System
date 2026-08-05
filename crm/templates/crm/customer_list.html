@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><title>Customers</title></head>
+<body>
+<h2>Customers</h2>
+<form method="get">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search name, email, phone">
+    <button type="submit">Search</button>
+</form>
+<a href="{% url 'crm:customer_create' %}">+ New customer</a>
+<table border="1" cellpadding="6">
+    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total spent</th><th>Points</th></tr>
+    {% for c in customers %}
+    <tr>
+        <td><a href="{% url 'crm:customer_detail' c.id %}">{{ c.name }}</a></td>
+        <td>{{ c.email }}</td>
+        <td>{{ c.phone }}</td>
+        <td>{{ c.order_count }}</td>
+        <td>£{{ c.total_spent }}</td>
+        <td>{{ c.loyalty_points }}</td>
+    </tr>
+    {% endfor %}
+</table>
+</body>
+</html>

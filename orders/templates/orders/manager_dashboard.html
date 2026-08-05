@@ -30,6 +30,7 @@
     .stat-served     { border-left: 4px solid #6b7280; }
     .stat-service    { border-left: 4px solid #c0392b; }
     .stat-stock      { border-left: 4px solid #8b5cf6; }
+    .stat-unpaid     { border-left: 4px solid #eab308; }
     .stat-card a { color: inherit; text-decoration: none; }
     .stat-card a:hover { text-decoration: underline; }
     .stock-ok  { color: #22c55e; }
@@ -38,6 +39,16 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 24px;
+    }
+    .mark-paid-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mark-paid-form select {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
     }
   </style>
 </head>
@@ -79,7 +90,47 @@
         <h3>Low Stock Items</h3>
         <div class="count {% if total_low_stock > 0 %}stock-low{% else %}stock-ok{% endif %}">{{ total_low_stock }}</div>
       </div>
+      <div class="stat-card stat-unpaid">
+        <h3>Unpaid Orders</h3>
+        <div class="count">{{ unpaid_orders|length }}</div>
+      </div>
     </div>
+
+    <!-- ── UNPAID ORDERS (PAY AT TABLE) ─────────────────────────────── -->
+    {% if unpaid_orders %}
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">💳 Unpaid Orders</span>
+        <span class="badge badge-red">{{ unpaid_orders|length }}</span>
+      </div>
+      <div class="card-body">
+        <div class="item-list">
+          {% for order in unpaid_orders %}
+            <div class="list-item">
+              <div class="item-info">
+                <span class="item-main">
+                  Order #{{ order.id }} — {{ order.name }}
+                  {% if order.table %}(Table {{ order.table }}){% endif %}
+                </span>
+                <span class="item-meta">
+                  {{ order.items.count }} item{{ order.items.count|pluralize }}
+                  &nbsp;·&nbsp; Placed {{ order.time_since_placed }} ago
+                </span>
+              </div>
+              <form method="POST" action="{% url 'orders:mark_order_paid' order.id %}" class="mark-paid-form">
+                {% csrf_token %}
+                <select name="method">
+                  <option value="CASH">Cash</option>
+                  <option value="CARD">Card</option>
+                </select>
+                <button type="submit" class="btn btn-blue">Mark Paid</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
 
     <!-- ── EMPLOYEE OVERVIEW ──────────────────────────────────────── -->
     <section class="card">

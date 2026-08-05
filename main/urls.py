@@ -27,8 +27,9 @@ urlpatterns = [
     path('menu/', include("menu.urls")),
     path('orders/', include("orders.urls")),
     path("chatbot/", include("chatbot.urls")),
+    path('crm/', include("crm.urls")),  
+    path('pos/', include("pos.urls")),   
     path('admin/', admin.site.urls),
-
 ]
 
 if settings.DEBUG:

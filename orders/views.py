@@ -7,6 +7,9 @@ from menu.services.menu.basket import Basket
 from menu.models import MenuItem, Ingredient
 from .models import Order, OrderItem
 from alerts.models import Alert, WaiterCall, Waiter, Table, TableAssignment
+from crm.models import Customer
+from pos.models import Payment
+from decimal import Decimal
 
 
 def _mock_payment_approved(card_number, expiry_date, cvv, cardholder_name):
@@ -44,9 +47,11 @@ def _mock_payment_approved(card_number, expiry_date, cvv, cardholder_name):
 def checkout(request):
     basket = Basket(request)
     basket_items = basket.get_items()
-    
+
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
+        email = request.POST.get('email', '').strip()
+        phone = request.POST.get('phone', '').strip()
         table = request.POST.get('table', '').strip()
         service_type = request.POST.get('service_type', 'PICKUP')
         payment_method = request.POST.get('payment_method', 'online')
@@ -60,6 +65,8 @@ def checkout(request):
             'basket_items': basket_items,
             'basket_total': basket.get_total(),
             'name_value': name,
+            'email_value': email,
+            'phone_value': phone,
             'table_value': table,
             'service_type_value': service_type,
             'payment_method_value': payment_method,
@@ -77,7 +84,6 @@ def checkout(request):
                 'error': 'Please provide table number.',
             })
 
-        # "Pay at table" is only available for table service
         if payment_method == 'table' and service_type != 'TABLE':
             return render(request, 'orders/checkout.html', {
                 **context_defaults,
@@ -87,7 +93,6 @@ def checkout(request):
         if not basket_items:
             return redirect('menu:menu_full')
 
-        # Only validate card details when paying online
         if payment_method == 'online':
             if not all([cardholder_name, card_number, expiry_date, cvv]):
                 return render(request, 'orders/checkout.html', {
@@ -108,13 +113,28 @@ def checkout(request):
         if service_type == 'PICKUP':
             table = None
 
+        # --- CRM: link or create a customer record if they gave contact info ---
+        customer = None
+        if email:
+            customer, created = Customer.objects.get_or_create(
+                email=email,
+                defaults={'name': name, 'phone': phone}
+            )
+            if not created:
+                # keep their record fresh with the latest details
+                customer.name = name or customer.name
+                customer.phone = phone or customer.phone
+                customer.save(update_fields=['name', 'phone'])
+
         order = Order.objects.create(
             name=name,
+            customer=customer,
             table=table,
             service_type=service_type,
             paid=(payment_method == 'online'),
         )
-        
+
+        total = Decimal('0.00')
         for item in basket_items:
             OrderItem.objects.create(
                 order=order,
@@ -122,15 +142,31 @@ def checkout(request):
                 quantity=item['quantity'],
                 price=item['menu_item'].price
             )
-        
+            total += item['menu_item'].price * item['quantity']
+
+        # --- POS: record the payment so it shows in the admin/POS payment log ---
+        if payment_method == 'online':
+            Payment.objects.create(
+                order=order,
+                method='CARD',
+                amount_tendered=total,
+                change_given=Decimal('0.00'),
+                taken_by=None,  # customer self-checkout, no staff member involved
+            )
+            if customer:
+                customer.add_loyalty_points(total)
+        # if payment_method == 'table', no Payment yet — created later when a
+        # staff member actually collects payment via mark_order_paid()
+
         basket.clear()
-        
+
         return redirect('orders:order_success', order_id=order.id)
-    
+
     return render(request, 'orders/checkout.html', {
         'basket_items': basket_items,
         'basket_total': basket.get_total(),
     })
+
 
 def order_success(request, order_id):
     """Display order confirmation page."""
@@ -287,6 +323,12 @@ def manager_dashboard(request):
     low_stock_items = [ing for ing in all_ingredients if ing.is_low_stock]
     total_low_stock = len(low_stock_items)
 
+    # --- unpaid orders (e.g. "pay at table" orders still awaiting payment) ---
+    unpaid_orders = Order.objects.filter(
+        paid=False,
+        status__in=['REQUESTED', 'PLACED', 'PREPARING', 'READY', 'SERVED']
+    ).order_by('created_at')
+
     # --- waiter / employee data ---
     waiter_data = []
     for waiter in Waiter.objects.all():
@@ -324,4 +366,32 @@ def manager_dashboard(request):
         'free_tables': free_tables,
         'my_tables': my_tables,
         'current_waiter': current_waiter,
+        'unpaid_orders': unpaid_orders,
     })
+
+@staff_member_required
+def mark_order_paid(request, order_id):
+    """Staff marks a pay-at-table order as paid, creating the Payment record."""
+    order = get_object_or_404(Order, id=order_id)
+
+    if request.method == 'POST' and not order.paid:
+        method = request.POST.get('method', 'CASH')
+        total = sum(item.price * item.quantity for item in order.items.all())
+        tendered = Decimal(request.POST.get('amount_tendered', str(total)) or str(total))
+
+        Payment.objects.create(
+            order=order,
+            method=method,
+            amount_tendered=tendered,
+            change_given=max(tendered - total, Decimal('0.00')),
+            taken_by=request.user,
+        )
+        order.paid = True
+        order.save(update_fields=['paid'])
+
+        if order.customer:
+            order.customer.add_loyalty_points(total)
+
+        messages.success(request, f'Order #{order.id} marked as paid.')
+
+    return redirect('orders:manager_dashboard')

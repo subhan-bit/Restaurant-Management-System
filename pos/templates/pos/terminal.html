@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head><title>POS Terminal</title></head>
+<body>
+<h2>POS Terminal</h2>
+
+<div style="display:flex; gap:2rem;">
+    <div>
+        <h3>Menu</h3>
+        {% for item in menu_items %}
+        <form method="post" style="display:inline-block; margin:4px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_item">
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <button type="submit">{{ item.name }} — £{{ item.price }}</button>
+        </form>
+        {% endfor %}
+    </div>
+
+    <div>
+        <h3>Cart</h3>
+        {% for line in cart_items %}
+        <div>
+            {{ line.menu_item.name }} x{{ line.qty }} — £{{ line.subtotal }}
+            <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove_item">
+                <input type="hidden" name="item_id" value="{{ line.menu_item.id }}">
+                <button type="submit">-</button>
+            </form>
+        </div>
+        {% endfor %}
+        <p><strong>Total: £{{ total }}</strong></p>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="checkout">
+
+            <label>Customer:
+                <select name="customer_id">
+                    <option value="">Walk-in / none</option>
+                    {% for c in customers %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </label><br>
+
+            <label>Service:
+                <select name="service_type">
+                    <option value="PICKUP">Pickup</option>
+                    <option value="TABLE">Table</option>
+                </select>
+            </label>
+            <label>Table #: <input type="text" name="table"></label><br>
+
+            <label>Payment method:
+                <select name="method">
+                    <option value="CASH">Cash</option>
+                    <option value="CARD">Card</option>
+                </select>
+            </label>
+            <label>Amount tendered: <input type="number" step="0.01" name="amount_tendered" value="{{ total }}"></label><br>
+
+            <button type="submit">Charge & complete order</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

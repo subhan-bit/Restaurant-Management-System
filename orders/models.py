@@ -48,6 +48,14 @@ class Order(models.Model):
     # ✅ UPDATED
     table = models.CharField(max_length=50, blank=True, null=True)
 
+    customer = models.ForeignKey(
+    'crm.Customer',
+    on_delete=models.SET_NULL,
+    null=True,
+    blank=True,
+    related_name='orders'
+    )
+
     # ✅ NEW
     service_type = models.CharField(
         max_length=10,

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><title>{{ customer.name }}</title></head>
+<body>
+<h2>{{ customer.name }}</h2>
+<p>Email: {{ customer.email }}</p>
+<p>Phone: {{ customer.phone }}</p>
+<p>Loyalty points: {{ customer.loyalty_points }}</p>
+<p>Notes: {{ customer.notes }}</p>
+
+<h3>Order history</h3>
+<table border="1" cellpadding="6">
+    <tr><th>Order #</th><th>Date</th><th>Status</th><th>Paid</th></tr>
+    {% for order in orders %}
+    <tr>
+        <td>{{ order.id }}</td>
+        <td>{{ order.created_at }}</td>
+        <td>{{ order.status }}</td>
+        <td>{{ order.paid }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<a href="{% url 'crm:customer_list' %}">Back to list</a>
+</body>
+</html>
