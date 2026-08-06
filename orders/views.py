@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils import timezone
+from django.conf import settings
 from menu.services.menu.basket import Basket
 from menu.models import MenuItem, Ingredient
 from .models import Order, OrderItem
@@ -10,38 +11,9 @@ from alerts.models import Alert, WaiterCall, Waiter, Table, TableAssignment
 from crm.models import Customer
 from pos.models import Payment
 from decimal import Decimal
+import stripe
 
-
-def _mock_payment_approved(card_number, expiry_date, cvv, cardholder_name):
-    """Basic mock payment terminal check for demo/testing purposes."""
-    clean_card_number = ''.join(ch for ch in card_number if ch.isdigit())
-    clean_expiry = expiry_date.replace(' ', '')
-    clean_cvv = ''.join(ch for ch in cvv if ch.isdigit())
-
-    if len(clean_card_number) != 16:
-        return False, 'Card number must be 16 digits.'
-
-    if len(clean_cvv) not in (3, 4):
-        return False, 'CVV must be 3 or 4 digits.'
-
-    if len(clean_expiry) != 5 or clean_expiry[2] != '/':
-        return False, 'Expiry date must use MM/YY format.'
-
-    month, year = clean_expiry.split('/')
-    if not (month.isdigit() and year.isdigit()):
-        return False, 'Expiry date must be numeric in MM/YY format.'
-
-    month_value = int(month)
-    if month_value < 1 or month_value > 12:
-        return False, 'Expiry month must be between 01 and 12.'
-
-    if not cardholder_name:
-        return False, 'Cardholder name is required.'
-
-    if clean_card_number.startswith('0'):
-        return False, 'Payment declined by mock terminal. Use a different card.'
-
-    return True, ''
+stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
 def checkout(request):
@@ -55,11 +27,6 @@ def checkout(request):
         table = request.POST.get('table', '').strip()
         service_type = request.POST.get('service_type', 'PICKUP')
         payment_method = request.POST.get('payment_method', 'online')
-
-        cardholder_name = request.POST.get('cardholder_name', '').strip()
-        card_number = request.POST.get('card_number', '').strip()
-        expiry_date = request.POST.get('expiry_date', '').strip()
-        cvv = request.POST.get('cvv', '').strip()
 
         context_defaults = {
             'basket_items': basket_items,
@@ -93,23 +60,6 @@ def checkout(request):
         if not basket_items:
             return redirect('menu:menu_full')
 
-        if payment_method == 'online':
-            if not all([cardholder_name, card_number, expiry_date, cvv]):
-                return render(request, 'orders/checkout.html', {
-                    **context_defaults,
-                    'error': 'Please complete payment.',
-                })
-
-            approved, error = _mock_payment_approved(
-                card_number, expiry_date, cvv, cardholder_name
-            )
-
-            if not approved:
-                return render(request, 'orders/checkout.html', {
-                    **context_defaults,
-                    'error': error,
-                })
-
         if service_type == 'PICKUP':
             table = None
 
@@ -126,15 +76,16 @@ def checkout(request):
                 customer.phone = phone or customer.phone
                 customer.save(update_fields=['name', 'phone'])
 
+        # Order always starts unpaid — 'online' orders get flipped to paid
+        # only after Stripe confirms the payment (see payment_complete below).
         order = Order.objects.create(
             name=name,
             customer=customer,
             table=table,
             service_type=service_type,
-            paid=(payment_method == 'online'),
+            paid=False,
         )
 
-        total = Decimal('0.00')
         for item in basket_items:
             OrderItem.objects.create(
                 order=order,
@@ -142,30 +93,105 @@ def checkout(request):
                 quantity=item['quantity'],
                 price=item['menu_item'].price
             )
-            total += item['menu_item'].price * item['quantity']
-
-        # --- POS: record the payment so it shows in the admin/POS payment log ---
-        if payment_method == 'online':
-            Payment.objects.create(
-                order=order,
-                method='CARD',
-                amount_tendered=total,
-                change_given=Decimal('0.00'),
-                taken_by=None,  # customer self-checkout, no staff member involved
-            )
-            if customer:
-                customer.add_loyalty_points(total)
-        # if payment_method == 'table', no Payment yet — created later when a
-        # staff member actually collects payment via mark_order_paid()
 
         basket.clear()
 
+        if payment_method == 'online':
+            # Hand off to Stripe for real payment collection (card / Apple Pay / Google Pay)
+            return redirect('orders:stripe_payment_page', order_id=order.id)
+
+        # 'table' — no payment collected yet; staff marks it paid later via mark_order_paid()
         return redirect('orders:order_success', order_id=order.id)
 
     return render(request, 'orders/checkout.html', {
         'basket_items': basket_items,
         'basket_total': basket.get_total(),
     })
+
+
+def _order_total(order):
+    """Sum of an order's line items, as a Decimal."""
+    return sum(
+        (item.price * item.quantity for item in order.items.all()),
+        Decimal('0.00')
+    )
+
+
+def stripe_payment_page(request, order_id):
+    """
+    Renders the Stripe Elements payment form for a given unpaid order.
+    This is where the Apple Pay / Google Pay button actually appears —
+    Stripe detects wallet eligibility automatically based on the browser
+    and (for Apple Pay) domain verification.
+    """
+    order = get_object_or_404(Order, id=order_id)
+
+    if order.paid:
+        return redirect('orders:order_success', order_id=order.id)
+
+    total = _order_total(order)
+    amount_in_pence = int(total * 100)
+
+    if amount_in_pence <= 0:
+        messages.error(request, 'Order total must be greater than zero.')
+        return redirect('menu:menu_full')
+
+    intent = stripe.PaymentIntent.create(
+        amount=amount_in_pence,
+        currency='gbp',
+        automatic_payment_methods={'enabled': True},
+        metadata={'order_id': str(order.id)},
+    )
+
+    return render(request, 'orders/payment.html', {
+        'order': order,
+        'total': total,
+        'client_secret': intent.client_secret,
+        'stripe_publishable_key': settings.STRIPE_PUBLISHABLE_KEY,
+    })
+
+
+def payment_complete(request, order_id):
+    """
+    Stripe redirects here after the customer completes (or abandons) payment.
+    We NEVER trust the redirect alone — we re-verify the PaymentIntent status
+    directly with Stripe's API before marking anything as paid.
+    """
+    order = get_object_or_404(Order, id=order_id)
+    payment_intent_id = request.GET.get('payment_intent')
+
+    if not payment_intent_id:
+        messages.error(request, 'Missing payment reference.')
+        return redirect('orders:stripe_payment_page', order_id=order.id)
+
+    intent = stripe.PaymentIntent.retrieve(payment_intent_id)
+
+    if intent.status == 'succeeded' and not order.paid:
+        total = _order_total(order)
+
+        order.paid = True
+        order.save(update_fields=['paid'])
+
+        Payment.objects.create(
+            order=order,
+            method='STRIPE',
+            amount_tendered=total,
+            change_given=Decimal('0.00'),
+            taken_by=None,
+            stripe_payment_intent_id=intent.id,
+        )
+
+        if order.customer:
+            order.customer.add_loyalty_points(total)
+
+        return redirect('orders:order_success', order_id=order.id)
+
+    if intent.status == 'succeeded' and order.paid:
+        # Already processed (e.g. page refresh) — just show success again.
+        return redirect('orders:order_success', order_id=order.id)
+
+    messages.error(request, 'Payment was not completed. Please try again.')
+    return redirect('orders:stripe_payment_page', order_id=order.id)
 
 
 def order_success(request, order_id):

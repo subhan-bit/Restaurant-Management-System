@@ -11,6 +11,10 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -42,9 +46,18 @@ INSTALLED_APPS = [
     'menu',
     'orders',
     'chatbot',
-    'crm',   # now safe — folder exists
-    'pos',   # now safe — folder exists
+    'crm',  
+    'pos',   
 ]
+
+STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY')
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY')
+
+if not STRIPE_PUBLISHABLE_KEY or not STRIPE_SECRET_KEY:
+    import warnings
+    warnings.warn('Stripe keys not set — payments will fail. Check your .env file.')
+
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
