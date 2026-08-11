@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Access Denied</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'menu/menustyles.css' %}" />
+  <style>
+    .denied-container {
+      max-width: 480px;
+      margin: 80px auto;
+      text-align: center;
+      padding: 20px;
+    }
+    .denied-container h1 { font-size: 22px; margin-bottom: 8px; }
+    .denied-container p { color: #666; margin-bottom: 24px; }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="denied-container">
+    <h1>You don't have access to this page</h1>
+    <p>Your account isn't assigned the role needed to view this. If this seems wrong, check with a manager or your administrator.</p>
+    <a href="/" class="btn">Back to home</a>
+  </div>
+</body>
+</html>

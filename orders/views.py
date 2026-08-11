@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
-from django.contrib.admin.views.decorators import staff_member_required
+from shared.permissions import role_required
 from django.utils import timezone
 from django.conf import settings
 from menu.services.menu.basket import Basket
@@ -298,7 +298,7 @@ def modify_order(request, order_id):
     })
 
 
-@staff_member_required
+@role_required('Manager')
 def manager_dashboard(request):
     """Unified manager dashboard: operations overview + employee/table management."""
 
@@ -395,7 +395,7 @@ def manager_dashboard(request):
         'unpaid_orders': unpaid_orders,
     })
 
-@staff_member_required
+@role_required('Manager')
 def mark_order_paid(request, order_id):
     """Staff marks a pay-at-table order as paid, creating the Payment record."""
     order = get_object_or_404(Order, id=order_id)

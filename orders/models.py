@@ -126,6 +126,6 @@ class OrderItem(models.Model):
         return f"{self.menu_item.name} x{self.quantity} in Order {self.order.id}"
     
     def ready_message(self):
-        if self.service_type == "PICKUP":
-            return f"Order {self.id} is ready for pickup"
-        return f"Order {self.id} is ready for table service"
+        if self.order.service_type == "PICKUP":
+            return f"Order {self.order.id} is ready for pickup"
+        return f"Order {self.order.id} is ready for table service"

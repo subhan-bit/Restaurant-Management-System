@@ -1,10 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.admin.views.decorators import staff_member_required
+from shared.permissions import role_required
 from django.db.models import Q
 from .models import Customer
 
 
-@staff_member_required
+@role_required('Manager')
 def customer_list(request):
     query = request.GET.get('q', '').strip()
     customers = Customer.objects.all().order_by('name')
@@ -18,7 +18,7 @@ def customer_list(request):
     })
 
 
-@staff_member_required
+@role_required('Manager')
 def customer_detail(request, customer_id):
     customer = get_object_or_404(Customer, id=customer_id)
     orders = customer.orders.order_by('-created_at')
@@ -28,7 +28,7 @@ def customer_detail(request, customer_id):
     })
 
 
-@staff_member_required
+@role_required('Manager')
 def customer_create(request):
     if request.method == 'POST':
         Customer.objects.create(

@@ -16,6 +16,12 @@
       {% if show_manager != False and request.user.is_superuser %}
       <a class="bar-button" href="{% url 'orders:manager_dashboard' %}">MANAGER</a>
       {% endif %}
+      {% if user_role == 'Cashier' or user_role == 'Manager' or request.user.is_superuser %}
+      <a class="bar-button" href="{% url 'pos:terminal' %}">POS</a>
+      {% endif %}
+      {% if user_role == 'Manager' or request.user.is_superuser %}
+      <a class="bar-button" href="{% url 'crm:customer_list' %}">CUSTOMERS</a>
+      {% endif %}
       {% if show_chatbot == True %}
       <a class="bar-button" href="{% url 'chatbot' %}">CHAT WITH US</a>
       {% endif %}

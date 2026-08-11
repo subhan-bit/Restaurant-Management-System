@@ -1,6 +1,6 @@
 from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.admin.views.decorators import staff_member_required
+from shared.permissions import role_required
 from django.contrib import messages
 from menu.models import MenuItem
 from orders.models import Order, OrderItem
@@ -8,7 +8,7 @@ from crm.models import Customer
 from .models import Payment
 
 
-@staff_member_required
+@role_required('Cashier', 'Manager')
 def pos_terminal(request):
     """Staff-facing till: pick items, optionally link a customer, take payment."""
     menu_items = MenuItem.objects.filter(available=True).order_by('name')
@@ -98,7 +98,7 @@ def pos_terminal(request):
     })
 
 
-@staff_member_required
+@role_required('Cashier', 'Manager')
 def receipt(request, order_id):
     order = get_object_or_404(Order, id=order_id)
     return render(request, 'pos/receipt.html', {

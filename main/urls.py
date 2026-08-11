@@ -34,3 +34,7 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+def handler403(request, exception=None):
+    from django.shortcuts import render
+    return render(request, 'shared/403.html', status=403)
